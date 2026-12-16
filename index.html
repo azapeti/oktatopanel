@@ -187,7 +187,7 @@ summary{cursor:pointer;font-weight:600}
 .pd.L1{background:#7a4a24}.pd.L2{background:#111}.pd.L3{background:#7f868c}.pd.N{background:#2d6fd0}.pd.PE{background:repeating-linear-gradient(90deg,#2f9a45 0 3px,#e8cf2b 3px 6px)}
 svg.wires{position:absolute;inset:0;z-index:1;overflow:visible;pointer-events:none}
 svg.wires .hit{stroke:transparent;stroke-width:14;fill:none;pointer-events:stroke;cursor:pointer}
-svg.wires path{fill:none;stroke-linecap:round}
+svg.wires path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 svg.wires g.sel .edge{stroke:var(--accent);stroke-width:8}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
 .legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
@@ -216,12 +216,19 @@ svg.wires g.sel .edge{stroke:var(--accent);stroke-width:8}
 .wago .pd{width:10px}
 @media (max-width:760px){.bwrap{grid-template-columns:minmax(0,1fr)}.tray .chips,.wbtns{flex-direction:row;flex-wrap:wrap}}
 @media (max-width:600px){h1{font-size:25px}.gapz{height:200px}}
+.cabg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.cabi{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-weight:600;font-size:13px}
+.cabb{display:flex;align-items:center;gap:6px}.cabb b{min-width:14px;text-align:center}.strip:empty{min-height:56px}.strip:empty::before{content:'Üres sor – az alkatrészeket a szekrényből add hozzá';color:var(--muted);font-size:13px;padding:16px;display:block}
+.grp{min-width:64px}.cells{justify-content:center}
+.gname{height:48px;padding:3px 2px;align-items:center}.strip.bot .gname{align-items:center}
+.gname span,.strip.bot .gname span{writing-mode:horizontal-tb;transform:none;text-transform:none;letter-spacing:0;font:600 10px/1.15 var(--f-disp);text-align:center;max-height:none;overflow-wrap:anywhere;hyphens:auto}
+.bgsw{display:inline-flex;gap:5px;align-items:center;font-size:13px}.bgs{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
+.bgs[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}#bgc{width:26px;height:22px;padding:0;border:0;background:none}
 </style>
 </head><body>
 <div class="wrap">
 <header class="top">
  <div>
-  <h1>Szerelőtábla gyakorló</h1>
+  <h1>Szerelőtábla gyakorló</h1><button class="mini" id="theme"></button>
   <p>A sorkapcsok kiosztása a munkaasztalod címkelapját követi. Kösd be a vezetékeket lent, működtesd a kapcsolókat a kezelőoldalon, és ellenőriztesd a vizsgatételt.</p>
  </div>
 </header>
@@ -252,11 +259,12 @@ svg.wires g.sel .edge{stroke:var(--accent);stroke-width:8}
  </div>
 </div>
 
+<section class="panel" id="cab"><div class="ph"><h2>Alkatrészszekrény</h2><span class="sub">Minden alkatrész itt van; a tábla üresen indul</span><button class="mini" id="needs">Feladat alkatrészei</button></div><div class="cabg" id="cabg"></div></section>
 <section class="panel board">
  <div class="ph">
   <h2>Sorkapcsok</h2>
   <div class="wirebar" id="wirebar"></div>
-  <label class="tog"><input type="checkbox" id="showpot" checked> Feszültség jelzése a kapcsokon</label>
+  <label class="tog"><input type="checkbox" id="showpot" checked> Feszültség jelzése a kapcsokon</label><label class="tog"><input type="checkbox" id="ortho"> 90°-os vezetékek</label><span class="bgsw" id="bgsw">Háttér:</span>
  </div>
  <div class="status" id="status">Kattints egy csavarra, majd egy másikra: a kettő közé bekerül egy vezeték a kiválasztott színnel. Vezetékre kattintva kijelölöd, a Delete gomb törli.</div>
  <div class="bwrap">
@@ -342,7 +350,7 @@ const DEV={N3:'N (3 fázis)',Q1:'Q1 C16A',N1:'N (1 fázis)',PE:'PE',Q2:'Q2 B10A'
  B1:'Nyomókapcsoló 1',B2:'Nyomókapcsoló 2',B3:'Nyomókapcsoló 3',S1:'Kapcsoló 101',S2:'Kapcsoló 102',S5:'Csillár 105',
  PBL:'Bal nyomógomb',PBS:'Sziget',PBR:'Jobb nyomógomb',H1:'Izzó 1',H2:'Izzó 2',H3:'Izzó 3',BM:'Mozgásérzékelő',M:'Motor'};
 const SZIGET={E3:'ELŐRE NO3',E4:'ELŐRE NO4',H3:'HÁTRA NO3',H4:'HÁTRA NO4',NC1:'STOP NC1',NC2:'STOP NC2'};
-const ALLT=[],TLABEL={};
+const ALLT=[],TLABEL={};let extras=[];
 for(const g of [...TOP,...BOT]) for(const [id,lab] of g.t){const k=g.dev+':'+id;ALLT.push(k);TLABEL[k]=DEV[g.dev]+' · '+(g.dev==='PBS'?SZIGET[id]:lab);}
 
 function newState(){return{now:0,
@@ -371,7 +379,12 @@ function contacts(s){const e=[],c=(a,b)=>e.push([a,b]);
  if(s.ki.on)c('KI:1','KI:2');
  if(s.laRun)c('LA:L','LA:4');
  if(s.bmRun)c('BM:L','BM:OUT');
- if(s.jumper==='Y'){c('M:U2','M:V2');c('M:V2','M:W2');}
+ for(const e of extras){const k=e.id,w=s.sw[k];
+if(e.type==='S1'&&w)c(k+':1',k+':2');
+else if(e.type==='S2'&&w){c(k+':1',k+':2');c(k+':3',k+':4');}
+else if(e.type==='SV')w?c(k+':1',k+':3'):c(k+':1',k+':2');
+else if(e.type==='B'&&s.btn[k])c(k+':1',k+':2');}
+if(s.jumper==='Y'){c('M:U2','M:V2');c('M:V2','M:W2');}
  else if(s.jumper==='D'){c('M:U1','M:W2');c('M:V1','M:U2');c('M:W1','M:V2');}
  return e;}
 
@@ -440,7 +453,11 @@ function analyze(s,R){const V=(a,b)=>volt(R.pot(a),R.pot(b)),o={lamps:{}};
  for(const h of['H1','H2','H3']){const v=V(h+':L',h+':N');o.lamps[h]={lit:v===230,over:v===400};if(v===400)flag(s,'o'+h,DEV[h]+': 400 V jut az izzóra – kiégne!');}
  o.socket={L:R.pot('XS:L'),N:R.pot('XS:N'),PE:R.pot('XS:PE'),v:V('XS:L','XS:N')};
  o.motor=motorState(R);if(o.motor.err)flag(s,'mot',o.motor.err);
- o.irSw=irSwitched(s);s.out=o;}
+ o.irSw=irSwitched(s);o.x={};
+for(const e of extras){const k=e.id;o.x[k]={};
+if(e.type==='H'){const v=V(k+':L',k+':N');o.x[k]={lit:v===230,over:v===400};if(v===400)flag(s,'o'+k,DEV[k]+': 400 V jut az izzóra – kiégne!');}
+else if(e.type==='XS')o.x[k]={L:R.pot(k+':L'),N:R.pot(k+':N'),PE:R.pot(k+':PE')};}
+s.out=o;}
 
 function settle(s,wires,ev){s._cur=new Map();let R;let ok=false;
  for(let i=0;i<40;i++){R=solve(s,wires);if(R.shorts.length){applyTrips(s,R,wires,ev);continue;}
@@ -462,7 +479,7 @@ function staticChecks(wires){const out=[],s=newState(),R=solve(s,wires,false);
   if(p==='PE'&&w.color!=='GY')add('warn','A védővezető nem zöld-sárga: '+wl(w));
   if(p==='N'&&w.color!=='B')add('warn','A nullavezető nem kék: '+wl(w));}
  const devN=new Set();
- for(const t of ALLT)if(SWITCHING.some(x=>t.startsWith(x))&&R.pot(t)==='N'&&wires.some(w=>w.a===t||w.b===t)){const d=t.split(':')[0];if(!devN.has(d)){devN.add(d);add('err',TLABEL[t]+' a nullavezetőn van – kapcsolóelem mindig a fázist szakítsa meg.');}}
+ for(const t of ALLT)if((SWITCHING.some(x=>t.startsWith(x))||/^x(S1|S2|SV|B)_/.test(t))&&R.pot(t)==='N'&&wires.some(w=>w.a===t||w.b===t)){const d=t.split(':')[0];if(!devN.has(d)){devN.add(d);add('err',TLABEL[t]+' a nullavezetőn van – kapcsolóelem mindig a fázist szakítsa meg.');}}
  const cnt={};for(const w of wires){cnt[w.a]=(cnt[w.a]||0)+1;cnt[w.b]=(cnt[w.b]||0)+1;}
  for(const t in cnt){if(t.startsWith('WG')){if(cnt[t]>1)add('warn',(TLABEL[t]||t)+': egy wago-nyílásba csak egy vezeték kerülhet.');}
   else if(cnt[t]>2)add('warn',TLABEL[t]+': '+cnt[t]+' vezeték egy kapocsban – legfeljebb 2 legyen.');}
@@ -631,19 +648,28 @@ function buildStrip(el,groups,top){for(const g of groups){const d=document.creat
   const sc=c.querySelector('.screw');sc.dataset.t=t;sc.dataset.top=top?1:0;screwEl.set(t,{sc,pd:c.querySelector('.pd')});
   sc.onclick=()=>clickTerm(t);sc.onmouseenter=sc.onfocus=()=>hoverTerm(t);sc.onmouseleave=()=>hoverTerm(null);cells.append(c);}
  d.append(cells);el.append(d);}}
-buildStrip($('stripTop'),TOP,true);buildStrip($('stripBot'),BOT,false);
+const placed=new Set();
+function rebuildStrips(){$('stripTop').innerHTML='';$('stripBot').innerHTML='';
+for(const t of[...screwEl.keys()])if(!t.startsWith('WG'))screwEl.delete(t);
+buildStrip($('stripTop'),TOP.filter(g=>placed.has(g.dev)),true);
+const xg=extras.map(e=>({dev:e.id,name:DEV[e.id],t:BOT.find(x=>x.dev===XT[e.type].src).t}));
+buildStrip($('stripBot'),[...BOT.filter(g=>placed.has(g.dev)),...xg],false);lastPot='';measure();}
 
 function measure(){const inner=$('inner'),b=inner.getBoundingClientRect();
  for(const[t,{sc}]of screwEl){const r=sc.getBoundingClientRect();pos[t]={x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,top:sc.dataset.top==='m'?null:sc.dataset.top==='1'};}
  const svg=$('wires');svg.setAttribute('width',inner.offsetWidth);svg.setAttribute('height',inner.offsetHeight);drawWires();}
 
-function wpath(a,b){const p=pos[a],q=pos[b];if(!p||!q)return'';
+function wpath(a,b,i=0){const p=pos[a],q=pos[b];if(!p||!q)return'';
+if(ortho){const ln=(i%7)*5;let ym;
+if(p.top!==null&&p.top===q.top)ym=p.y+(p.top?1:-1)*(28+ln);
+else{ym=(p.y+q.y)/2+ln-15;if(Math.abs(p.y-q.y)<40)ym=Math.max(p.y,q.y)+28+ln;}
+return`M${p.x},${p.y} V${ym} H${q.x} V${q.y}`;}
  const dir=(e,o)=>e.top===null?(Math.sign(o.y-e.y)||1):e.top?1:-1,da=dir(p,q),db=dir(q,p);
  const dx=Math.abs(p.x-q.x),mid=p.top===null||q.top===null,same=p.top===q.top;
  const d=mid?Math.min(90,Math.max(20,Math.abs(p.y-q.y)*.45)):same?Math.min(160,24+dx*.2):Math.min(120,40+dx*.08);
  return`M${p.x},${p.y} C${p.x},${p.y+da*d} ${q.x},${q.y+db*d} ${q.x},${q.y}`;}
 function drawWires(){const svg=$('wires');let h='';
- wires.forEach((w,i)=>{const d=wpath(w.a,w.b),c=WCOL[w.color].c;
+ wires.forEach((w,i)=>{const d=wpath(w.a,w.b,i),c=WCOL[w.color].c;
   h+=`<g data-i="${i}" class="${i===selW?'sel':''}"><path class="edge" d="${d}" stroke="var(--wire-edge)" stroke-width="5.5"/>`+
    (c==='gy'?`<path d="${d}" stroke="#2f9a45" stroke-width="3.4"/><path d="${d}" stroke="#e8cf2b" stroke-width="3.4" stroke-dasharray="7 7"/>`:`<path d="${d}" stroke="${c}" stroke-width="3.4"/>`)+
    `<path class="hit" d="${d}"/></g>`;});
@@ -669,7 +695,7 @@ function paintSel(){for(const[t,{sc}]of screwEl)sc.classList.toggle('sel',t===se
 function delSel(){if(selG!==null){pushUndo();const id=selG;wagos=wagos.filter(g=>g.id!==id);wires=wires.filter(w=>!w.a.startsWith(id+':')&&!w.b.startsWith(id+':'));selG=null;renderWagos();changed();paintSel();return;}
  if(selW===null)return;pushUndo();wires.splice(selW,1);selW=null;changed();paintSel();}
 function pushUndo(){undoStack.push(JSON.stringify({wires,wagos}));if(undoStack.length>200)undoStack.shift();}
-$('undo').onclick=()=>{if(!undoStack.length)return;const u=JSON.parse(undoStack.pop());wires=u.wires;wagos=u.wagos;wagos.forEach(labelWago);selW=selT=selG=null;renderWagos();changed();paintSel();};
+$('undo').onclick=()=>{if(!undoStack.length)return;const u=JSON.parse(undoStack.pop());wires=u.wires.filter(w=>TLABEL[w.a]&&TLABEL[w.b]&&okT(w.a)&&okT(w.b));wagos=u.wagos;wagos.forEach(labelWago);selW=selT=selG=null;renderWagos();changed();paintSel();};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
  if(e.key==='Escape'){selT=null;selW=null;selG=null;paintWagoSel();paintSel();drawWires();}
  if((e.key==='Delete'||e.key==='Backspace')&&(selW!==null||selG!==null)){e.preventDefault();delSel();}
@@ -753,7 +779,7 @@ const readT=()=>{const v=id=>Math.max(1,Math.min(120,+$(id).value||1))*1000;s.ir
 ['tIR','tLA','tBM'].forEach(id=>$(id).addEventListener('change',readT));
 
 /* --- szimuláció lépés + kirajzolás --- */
-function step(){const ev=[];R=settle(s,wires,ev);for(const e of ev)addLog(e);render();}
+function step(){const ev=[];R=settle(s,wires,ev);for(const e of ev)addLog(e);render();updX();}
 function addLog(e){log.unshift({...e,t:(s.now/1000).toFixed(1)});log=log.slice(0,30);renderLog();}
 function renderLog(){$('log').innerHTML=log.length?log.map(e=>`<li class="${e.kind}"><time>${e.t}s</time>${e.msg}</li>`).join(''):'<li>Még nincs esemény. Zárlatok, leoldások és hibás kötések itt jelennek meg.</li>';}
 $('clog').onclick=()=>{log=[];renderLog();};
@@ -785,17 +811,66 @@ function render(){const o=s.out;
  showHover();}
 $('showpot').onchange=e=>$('inner').classList.toggle('hidepot',!e.target.checked);
 
+/* --- alkatrészszekrény: minden alkatrész itt van, a tábla üresen indul --- */
+let ortho=!!store.get('szt1:ortho');
+$('ortho').checked=ortho;$('ortho').onchange=e=>{ortho=e.target.checked;store.set('szt1:ortho',ortho);drawWires();};
+const XT={H:{n:'Izzó',src:'H1'},XS:{n:'Dugaszolóaljzat',src:'XS'},S1:{n:'Egypólusú kapcsoló 101',src:'S1'},S2:{n:'Kétpólusú kapcsoló 102',src:'S2'},SV:{n:'Váltókapcsoló 106',src:'SVA'},B:{n:'Nyomókapcsoló 101N',src:'B1'}};
+const LEG=new Set([...TOP,...BOT].map(g=>g.dev)),dv=t=>t.split(':')[0],okT=t=>t.startsWith('WG')||!LEG.has(dv(t))||placed.has(dv(t));
+const CAT=[{n:'N sín (3 fázis)',d:['N3']},{n:'Q1 3P C16A megszakító',d:['Q1']},{n:'N sín (1 fázis)',d:['N1']},{n:'PE sín',d:['PE']},{n:'Q2 1P B10A megszakító',d:['Q2']},{n:'Q3 1P B16A megszakító',d:['Q3']},
+{n:'Impulzusrelé',d:['KI']},{n:'Lépcsőházi automata',d:['LA']},{n:'Időrelé',d:['IR']},{n:'Mágneskapcsoló (max 3)',d:['MK1','MK2','MK3']},{n:'Motorvédő',d:['MV']},
+{n:'Dugaszolóaljzat',d:['XS']},{n:'Egypólusú kapcsoló 101',d:['S1']},{n:'Kétpólusú kapcsoló 102',d:['S2']},{n:'Csillárkapcsoló 105',d:['S5']},{n:'Váltókapcsoló 106',d:['SVA','SVB']},{n:'Keresztváltó 107',d:['SK']},
+{n:'Nyomókapcsoló 101N',d:['B1','B2','B3']},{n:'Bal oldali nyomógombok',d:['PBL']},{n:'Nyomógomb sziget',d:['PBS']},{n:'Jobb oldali nyomógombok',d:['PBR']},
+{n:'Izzó',d:['H1','H2','H3']},{n:'Mozgásérzékelő',d:['BM']},{n:'Motor (virtuális)',d:['M']}];
+const FM={brkQ1:'Q1',brkQ2:'Q2',brkQ3:'Q3',swS1:'S1',swS2:'S2',swS5a:'S5',swSVA:'SVA',swSK:'SK',swSVB:'SVB',swB1:'B1',swB2:'B2',swB3:'B3',pbPBLg:'PBL',pbPBSe:'PBS',pbPBRg:'PBR',bulbH1:'H1',bulbH2:'H2',bulbH3:'H3',sock:'XS',motor:'M',modMK1:'MK1',modMK2:'MK2',modMK3:'MK3',modMV:'MV',modKI:'KI',modIR:'IR',modLA:'LA',modBM:'BM'};
+const XR={},CABN=[];
+$('front').append(el('<div class="sect" id="xsect" style="display:none"><h3>Hozzáadott eszközök</h3><div class="devs" id="xdevs"></div></div>'));
+function updFront(){for(const[r,d]of Object.entries(FM)){const n=REF[r]&&REF[r].closest('.dev');if(n)n.style.display=placed.has(d)?'':'none';}
+$('xsect').style.display=extras.length?'':'none';
+document.querySelectorAll('#front .sect').forEach(x=>{x.style.display=[...x.querySelectorAll('.dev')].some(n=>n.style.display!=='none')?'':'none';});}
+function cnt(c){return c.d.filter(i=>placed.has(i)).length+(c.x?extras.filter(e=>e.type===c.x).length:0);}
+function paintCab(){for(const[c,m,b,p]of CABN){const n=cnt(c);b.textContent=n;m.disabled=!n;p.disabled=!c.x&&n>=c.d.length;p.textContent=p.disabled?'max':'+ Hozzáad';}}
+function afterPlace(){rebuildStrips();updFront();paintCab();changed();}
+function ensurePlaced(ws){let ch=false;for(const w of ws)for(const t of[w.a,w.b]){const v=dv(t);if(LEG.has(v)&&!placed.has(v)){placed.add(v);ch=true;}}if(ch){rebuildStrips();updFront();paintCab();}}
+$('needs').onclick=()=>{if(task.sol){ensurePlaced(task.sol);changed();}};
+for(const c of CAT){const d=el(`<div class="cabi"><span>${c.n}</span><span class="cabb"><button class="mini">−</button><b>0</b><button class="mini">+ Hozzáad</button></span></div>`);
+const[m,p]=d.querySelectorAll('button');CABN.push([c,m,d.querySelector('b'),p]);
+p.onclick=()=>{const f=c.d.find(i=>!placed.has(i));if(f){placed.add(f);afterPlace();}else if(c.x)addX(c.x);};
+m.onclick=()=>{const xs=c.x?extras.filter(e=>e.type===c.x):[];if(xs.length)return removeX(xs[xs.length-1].id);
+const l=[...c.d].reverse().find(i=>placed.has(i));if(!l)return;placed.delete(l);wires=wires.filter(w=>dv(w.a)!==l&&dv(w.b)!==l);selW=selT=null;afterPlace();};
+$('cabg').append(d);}
+function renderExtras(){const box=$('xdevs');box.innerHTML='';
+for(const e of extras){const k=e.id,nm=DEV[k];
+const vis=e.type==='H'?'<div class="bulb"></div>':e.type==='XS'?'<div class="sock"><i></i></div>':`<div class="plate"><button class="rock${e.type==='B'?' push':''}" aria-label="${nm}"></button></div>`;
+const d=el(`<div class="dev">${vis}<span class="cap">${nm}</span><span class="st"></span></div>`);
+const r=d.querySelector('.rock');if(r){if(e.type==='B')hold(r,k);else r.onclick=()=>{s.sw[k]=!s.sw[k];step();};}
+XR[k]={b:d.querySelector('.bulb'),so:d.querySelector('.sock'),r,st:d.querySelector('.st')};box.append(d);}}
+function updX(){if(!s.out||!s.out.x)return;for(const e of extras){const x=XR[e.id],v=s.out.x[e.id];if(!x||!v)continue;
+if(e.type==='H'){x.b.classList.toggle('lit',!!v.lit);x.b.classList.toggle('over',!!v.over);x.st.textContent=v.over?'400 V!':v.lit?'világít':'';}
+else if(e.type==='XS'){const live=isPh(v.L)&&v.N==='N';x.so.classList.toggle('live',live&&v.PE==='PE');x.st.textContent=live?(v.PE==='PE'?'230 V · PE ok':'230 V · nincs PE'):(v.L==='N'?'L/N csere':'—');}
+else if(x.r&&e.type!=='B')x.r.classList.toggle('on',!!s.sw[e.id]);}}
+function addX(type,id,quiet){if(!id){let n=1;while(extras.some(e=>e.id==='x'+type+'_'+n))n++;id='x'+type+'_'+n;}
+const T=XT[type],g=BOT.find(x=>x.dev===T.src);DEV[id]=T.n+' #'+id.split('_')[1];
+for(const[i,lab]of g.t){const k=id+':'+i;ALLT.push(k);TLABEL[k]=DEV[id]+' · '+lab;}
+extras.push({id,type});renderExtras();if(!quiet)afterPlace();}
+function removeX(id){const i=extras.findIndex(e=>e.id===id);if(i<0)return;extras.splice(i,1);
+for(let j=ALLT.length;j--;)if(ALLT[j].startsWith(id+':'))ALLT.splice(j,1);
+for(const t in TLABEL)if(t.startsWith(id+':'))delete TLABEL[t];
+wires=wires.filter(w=>dv(w.a)!==id&&dv(w.b)!==id);selW=selT=null;delete s.sw[id];delete s.btn[id];renderExtras();afterPlace();paintSel();}
+function clearX(){for(const t of[...screwEl.keys()])if(t[0]==='x')screwEl.delete(t);
+for(let j=ALLT.length;j--;)if(ALLT[j][0]==='x')ALLT.splice(j,1);
+for(const t in TLABEL)if(t[0]==='x')delete TLABEL[t];extras=[];}
+
 /* --- feladatok --- */
 const sel=$('task');let og=null,lastG='';
 for(const t of TASKS){if(t.grp!==lastG){og=document.createElement('optgroup');og.label=t.grp;sel.append(og);lastG=t.grp;}const o=document.createElement('option');o.value=t.id;o.textContent=t.title;og.append(o);}
 sel.onchange=()=>loadTask(sel.value);
-function save(){store.set('szt1:'+task.id,{wires,wagos,jumper:s.jumper});store.set('szt1:last',task.id);}
+function save(){store.set('szt1:'+task.id,{wires,wagos,jumper:s.jumper,placed:[...placed],extras:extras.map(e=>({id:e.id,type:e.type}))});store.set('szt1:last',task.id);}
 function loadTask(id){task=TASKS.find(t=>t.id===id)||TASKS[0];sel.value=task.id;const d=store.get('szt1:'+task.id);
- wagos=d&&Array.isArray(d.wagos)?d.wagos.filter(g=>g&&/^WG\d+$/.test(g.id)&&(g.n===3||g.n===5)):[];wagos.forEach(labelWago);selG=null;renderWagos();
- wires=d&&Array.isArray(d.wires)?d.wires.filter(w=>w&&TLABEL[w.a]&&TLABEL[w.b]&&WCOL[w.color]):[];
+ wagos=d&&Array.isArray(d.wagos)?d.wagos.filter(g=>g&&/^WG\d+$/.test(g.id)&&(g.n===3||g.n===5)):[];wagos.forEach(labelWago);clearX();((d&&d.extras)||[]).filter(e=>e&&XT[e.type]&&/^x\w+_\d+$/.test(e.id)&&e.id.startsWith('x'+e.type+'_')).forEach(e=>addX(e.type,e.id,true));placed.clear();if(d&&Array.isArray(d.placed))d.placed.forEach(i=>LEG.has(i)&&placed.add(i));else if(d&&Array.isArray(d.wires))d.wires.forEach(w=>w&&[w.a,w.b].forEach(t=>{const v=String(t).split(':')[0];if(LEG.has(v))placed.add(v);}));selG=null;renderWagos();
+ wires=d&&Array.isArray(d.wires)?d.wires.filter(w=>w&&TLABEL[w.a]&&TLABEL[w.b]&&WCOL[w.color]&&okT(w.a)&&okT(w.b)):[];rebuildStrips();updFront();paintCab();
  const j=d&&d.jumper||task.jumper||'Y';resetSim();s.jumper=j;undoStack=[];selT=selW=null;
  $('tdesc').innerHTML=`<div>${task.desc}</div>${task.expect.length?'<ul>'+task.expect.map(x=>`<li>${x}</li>`).join('')+'</ul>':''}`;
- $('sol').disabled=!task.sol;$('results').innerHTML='';disarm();changed(true);paintSel();}
+ $('sol').disabled=!task.sol;$('needs').disabled=!task.sol;$('results').innerHTML='';disarm();changed(true);paintSel();}
 function resetSim(){const old=s;s=newState();s.jumper=old.jumper;readT();}
 function changed(noSave){if(!noSave)save();step();drawWires();
  $('wcount').textContent=wires.length;$('wlist').innerHTML=wires.map(w=>`<li>${TLABEL[w.a]} → ${TLABEL[w.b]} <span style="color:var(--muted)">(${WCOL[w.color].n.toLowerCase()})</span></li>`).join('');}
@@ -804,7 +879,7 @@ function changed(noSave){if(!noSave)save();step();drawWires();
 let armed=null,armT=0;
 function disarm(){armed=null;$('sol').textContent='Megoldás betöltése';$('clear').textContent='Tábla ürítése';$('sol').classList.remove('armed');$('clear').classList.remove('armed');}
 function confirmBtn(b,label,fn){if((!wires.length&&!wagos.length)||armed===b){disarm();fn();return;}disarm();armed=b;b.textContent=label;b.classList.add('armed');clearTimeout(armT);armT=setTimeout(disarm,4000);}
-$('sol').onclick=()=>confirmBtn($('sol'),'Felülírja a kötést – biztos?',()=>{pushUndo();wires=task.sol.map(w=>({...w}));wagos=[];selG=null;renderWagos();resetSim();s.jumper=task.jumper||'Y';changed();
+$('sol').onclick=()=>confirmBtn($('sol'),'Felülírja a kötést – biztos?',()=>{pushUndo();wires=task.sol.map(w=>({...w}));ensurePlaced(wires);wagos=[];selG=null;renderWagos();resetSim();s.jumper=task.jumper||'Y';changed();
  $('results').innerHTML='<li class="sum">Betöltöttem a mintamegoldást. Nézd át a kötéseket, próbáld ki a kezelőoldalon, majd töröld és kösd be magad.</li>';});
 $('clear').onclick=()=>confirmBtn($('clear'),'Vezetékek és wagók törlése – biztos?',()=>{pushUndo();wires=[];wagos=[];selW=null;selG=null;renderWagos();resetSim();changed();paintSel();$('results').innerHTML='';});
 
@@ -817,6 +892,17 @@ $('check').onclick=()=>{const out=[];
  const st=staticChecks(wires);out.push('<li class="hd">Szerelési szabályok</li>');
  out.push(...(st.length?st.map(x=>`<li class="${x.kind}">${x.msg}</li>`):['<li class="ok">Színek, PE és a fázis kapcsolása rendben</li>']));
  $('results').innerHTML=out.join('');};
+
+/* --- téma + tábla háttér --- */
+const root=document.documentElement,thEff=()=>root.dataset.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+const thApply=()=>{$('theme').textContent=thEff()==='dark'?'☀ Világos':'☾ Sötét';};
+{const t=store.get('szt1:theme');if(t)root.dataset.theme=t;thApply();}
+$('theme').onclick=()=>{const n=thEff()==='dark'?'light':'dark';root.dataset.theme=n;store.set('szt1:theme',n);thApply();};
+const BG=[['Fa',''],['Fehér','#f4f4f2'],['Világosszürke','#c9ced1'],['Sötétszürke','#3b4247'],['Fekete','#16191b'],['Kék','#2f5d8a'],['Zöld','#2f6b4a'],['Sárga','#e3c85a']];
+function setBg(v){$('inner').style.background=v;store.set('szt1:bg',v);[...$('bgsw').querySelectorAll('.bgs')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));}
+for(const[n,v]of BG){const b=el(`<button class="bgs" title="${n}" aria-label="Háttér: ${n}" data-v="${v}" style="background:${v||'var(--wood)'}"></button>`);b.onclick=()=>setBg(v);$('bgsw').append(b);}
+{const c=el('<input type="color" id="bgc" title="Saját szín" aria-label="Saját háttérszín" value="#cccccc">');c.oninput=()=>setBg(c.value);$('bgsw').append(c);}
+setBg(store.get('szt1:bg')||'');
 
 /* --- indulás --- */
 paintChips();renderLog();
