@@ -4,6 +4,8 @@ Böngészőben futó villamos szerelőtábla-szimulátor gyakorláshoz: vezeték
 
 Ez az [Arpokos/oktatopanel](https://github.com/Arpokos/oktatopanel) továbbfejlesztett forkja.
 
+**Élő oldal:** <https://azapeti.github.io/oktatopanel/>
+
 ## Köszönet
 
 Nagyon köszönjük **Arpokos**-nak az eredeti munkát. A szimuláció, a feladatok és az egész alkalmazás az ő ötlete és kódja, ez a fork csak építkezik rá. Az eredeti élő oldal: <https://arpokos.github.io/oktatopanel/>
