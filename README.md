@@ -6,6 +6,12 @@ Ez az [Arpokos/oktatopanel](https://github.com/Arpokos/oktatopanel) továbbfejle
 
 **Élő oldal:** <https://azapeti.github.io/oktatopanel/>
 
+## Újdonságok a `main` ágon
+
+A megújult felület váltotta fel a korábbi változatot. A feladatok közvetlen linkkel is megnyithatók. Az ellenőrzés először a hibákat és figyelmeztetéseket mutatja, a sikeres próbák listája külön lenyitható.
+
+A [Lépcsőházi automata](https://azapeti.github.io/oktatopanel/#lepcsohaz) feladatban az ellenőrző korábban hibásnak jelezte a nullavezérlést. Most már a fázisvezérlést és a nullavezérlést is elfogadja, és mindkettőhöz külön minta tölthető be.
+
 ## Köszönet
 
 Nagyon köszönjük **Arpokos**-nak az eredeti munkát. A szimuláció, a feladatok és az egész alkalmazás az ő ötlete és kódja, ez a fork csak építkezik rá. Az eredeti élő oldal: <https://arpokos.github.io/oktatopanel/>
