@@ -12,8 +12,8 @@ Nagyon köszönjük **Arpokos**-nak az eredeti munkát. A szimuláció, a felada
 
 ## Mi változott az eredetihez képest
 
-- **Alkatrészszekrény:** a tábla üresen indul, minden alkatrészt a szekrényből lehet felrakni (`+ Hozzáad` / `−`). Egy alkatrészből legfeljebb annyi tehető fel, amennyi az eredeti táblán volt.
-- **Feladat alkatrészei:** egy gombbal felkerül a feladathoz szükséges összes alkatrész. A mintamegoldás betöltése is automatikusan felrakja a hiányzókat.
+- **Alkatrészszekrény:** a tábla üresen indul. Az összecsukható szekrényben a `+` és `−` gombbal változtatható az alkatrészek száma.
+- **Alkatrészek felhelyezése:** egy gombbal felkerül a feladathoz szükséges összes alkatrész. A mintamegoldás betöltése is automatikusan felrakja a hiányzókat.
 - **90°-os vezetékek:** kapcsolóval átváltható derékszögű vezetékvezetésre.
 - **Vízszintes feliratok:** a csoportnevek olvasható, vízszintes szövegek.
 - **Sötét / világos téma:** a fejlécben váltható, és megjegyzi a választást.
@@ -23,8 +23,18 @@ Nagyon köszönjük **Arpokos**-nak az eredeti munkát. A szimuláció, a felada
 ## Használat
 
 1. Nyisd meg az `index.html`-t böngészőben, vagy kapcsold be a GitHub Pages-t (*Settings → Pages → Deploy from a branch → `main` / root*).
-2. Válassz feladatot, majd rakd fel az alkatrészeket a szekrényből.
-3. Kösd be a vezetékeket a sorkapcsokon, próbáld ki a kezelőoldalon, végül nyomd meg az ellenőrzést.
+2. Válassz feladatot, majd kattints az **Alkatrészek felhelyezése** gombra, vagy válogass a szekrényből.
+3. Válassz vezetékszínt és két kapcsot. Próbáld ki a kapcsolást a kezelőoldalon, majd kattints a **Bekötés ellenőrzése** gombra.
+
+### Lépcsőházi automata
+
+Az `index.html#lepcsohaz` feladatban két minta tölthető be. A szimulált automata B bemenete fázissal (L) vagy nullával (N) is indítható. Mindhárom nyomókapcsolónál ugyanazt a vezérlést kell használni. A 4-es kimenet mindkét változatban a lámpa fázisát kapcsolja. A mintaválasztás nem befolyásolja az ellenőrzést.
+
+Ez a szimulált készülék tulajdonsága. Valódi automatánál a gyártó adott típushoz tartozó kapcsolási rajza az irányadó.
+
+## Tesztelés
+
+A szimulátor és a mintamegoldások tesztjei Node.js 22-vel, külön csomagok nélkül futtathatók: `node --test tests/szimulator.test.cjs`.
 
 ## Licenc
 

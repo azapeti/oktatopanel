@@ -1,73 +1,60 @@
 <!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Szerelőtábla gyakorló</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inconsolata:wdth,wght@75..125,700&display=swap">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-/* Layout: kezelőoldal + feladatpanel felül, alatta a teljes szélességű sorkapocs-tábla (OSB alapon), mint a valódi munkaasztal */
 :root{
  --bg:#e9ecee;--panel:#fbfbfa;--panel-2:#f2f4f5;--ink:#1b2125;--muted:#5a656c;--line:#d3d8db;
- --accent:#c41f2d;--accent-ink:#fff;--ok:#2a8545;--warn:#b07a00;--err:#c41f2d;
- --wood:#d6b37b;--wood-2:#c79f62;--wood-ink:#4b3417;
+ --accent:#155b83;--accent-ink:#fff;--ok:#206e3c;--warn:#865c00;--err:#b31f2b;
+ --wood:#d6b37b;--wood-ink:#4b3417;
  --term:#c9cdd0;--term-2:#b4b9bd;--term-ink:#2b3135;--screw:#8e959b;--endplate:#7b8287;
  --paper:#fffef9;--paper-ink:#1b2125;
  --plate:#f6f6f3;--plate-edge:#d5d6d2;--box:#2a2e31;
  --wire-edge:rgba(20,16,10,.45);--glass:#d9dcde;
- --f-disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
- --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
- --f-nar:"Inconsolata","Share Tech Mono","DejaVu Sans Mono",ui-monospace,monospace;--fs:1.15;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+ --f-body:system-ui,-apple-system,"Segoe UI",sans-serif;
+ --f-disp:var(--f-body);--f-mono:ui-monospace,Menlo,Consolas,monospace;--fs:1.15;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
- --bg:#121518;--panel:#1b2024;--panel-2:#222830;--ink:#e5e9eb;--muted:#9aa5ac;--line:#2f383e;
- --accent:#ff5463;--accent-ink:#1b0306;--ok:#52c172;--warn:#e3b13a;--err:#ff5463;
- --wood:#5a4529;--wood-2:#4a381f;--wood-ink:#f0dcb8;
- --term:#8a9196;--term-2:#737a80;--term-ink:#15191c;--screw:#5c6368;--endplate:#3d4347;
- --paper:#e9e6dc;--paper-ink:#15191c;--plate:#d9dad6;--plate-edge:#a9aba6;--box:#0d0f10;
- --wire-edge:rgba(255,245,225,.35);--glass:#3a4147;color-scheme:dark}}
 :root[data-theme="dark"]{
- --bg:#121518;--panel:#1b2024;--panel-2:#222830;--ink:#e5e9eb;--muted:#9aa5ac;--line:#2f383e;
- --accent:#ff5463;--accent-ink:#1b0306;--ok:#52c172;--warn:#e3b13a;--err:#ff5463;
- --wood:#5a4529;--wood-2:#4a381f;--wood-ink:#f0dcb8;
+ --bg:#121518;--panel:#1b2024;--panel-2:#222830;--ink:#e5e9eb;--muted:#9aa5ac;--line:#39434a;
+ --accent:#8dcff5;--accent-ink:#10212c;--ok:#52c172;--warn:#e3b13a;--err:#ff5463;
+ --wood:#5a4529;--wood-ink:#f0dcb8;
  --term:#8a9196;--term-2:#737a80;--term-ink:#15191c;--screw:#5c6368;--endplate:#3d4347;
  --paper:#e9e6dc;--paper-ink:#15191c;--plate:#d9dad6;--plate-edge:#a9aba6;--box:#0d0f10;
  --wire-edge:rgba(255,245,225,.35);--glass:#3a4147;color-scheme:dark}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:calc(15px*var(--fs,1.15))/1.45 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
-.wrap{max-width:1560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-h1,h2,h3{font-family:var(--f-disp);font-weight:700;letter-spacing:.02em;margin:0;text-wrap:balance}
-h1{font-size:calc(30px*var(--fs,1.15));line-height:1}
-h2{font-size:calc(19px*var(--fs,1.15));text-transform:uppercase;letter-spacing:.07em}
-h3{font-size:calc(13px*var(--fs,1.15));text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(14px*var(--fs))/1.45 var(--f-body);padding:12px clamp(10px,1.4vw,24px) 28px}
+.wrap{max-width:1560px;margin:auto}
+h1,h2,h3{margin:0;line-height:1.25}
+h1{font-size:calc(19px*var(--fs));letter-spacing:-.03em}
+h2,.task>label,#cab summary{font-size:calc(15px*var(--fs));font-weight:650}
+h3{font-size:calc(12px*var(--fs));color:var(--muted);font-weight:600}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
-header.top p{margin:4px 0 0;color:var(--muted);max-width:70ch}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chips{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+header.top,.tools,.ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+header.top{justify-content:space-between;margin-bottom:12px}
+.tools{gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{display:flex;align-items:center;gap:6px;border:1px solid transparent;background:none;border-radius:7px;padding:5px 9px;font-size:calc(13px*var(--fs,1.15));font-weight:500}
 .chip .sw{width:22px;height:8px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 .chip[aria-pressed="true"]{background:var(--panel-2);border-color:var(--ink)}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;font-weight:600;font-size:calc(14px*var(--fs,1.15))}
-.btn:hover{border-color:var(--muted)}
+.btn:enabled:hover,.mini:enabled:hover,.chip:hover{border-color:var(--muted)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.danger{color:var(--err)}
-.btn.armed{background:var(--err);color:var(--accent-ink);border-color:var(--err)}
-.btn:disabled{opacity:.45;cursor:default}
+.btn.armed{color:var(--err);border-color:var(--err)}
+button:disabled{opacity:.45;cursor:default}
 label.tog{display:flex;align-items:center;gap:6px;font-size:calc(13px*var(--fs,1.15));color:var(--muted)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
-@media (max-width:1000px){.row{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
-.panel>.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.ph .sub{font-size:calc(13px*var(--fs,1.15));color:var(--muted)}
+.row{display:grid;grid-template-columns:clamp(290px,24vw,355px) minmax(0,1fr);gap:12px;align-items:start}
+.taskside,.workspace{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.panel{background:var(--panel);border-radius:9px;padding:14px;min-width:0}
+.ph{margin-bottom:8px}
+.ph h2{margin-right:auto}
 /* kezelőoldal */
-.front{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
-.sect{background:var(--panel-2);border-radius:10px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.front{display:flex;flex-wrap:wrap;gap:16px 32px}
+.sect{display:flex;flex-direction:column;gap:8px;min-width:0}
 .devs{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-start}
 .dev{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .dev .cap{font-family:var(--f-disp);font-weight:600;font-size:calc(13px*var(--fs,1.15));letter-spacing:.03em;text-align:center;line-height:1.1}
-.dev .st{font-family:var(--f-mono);font-size:calc(11px*var(--fs,1.15));color:var(--muted);text-align:center;min-height:1.3em}
+.dev .st{font-variant-numeric:tabular-nums;font-size:calc(11px*var(--fs));color:var(--muted);text-align:center;min-height:1.45em}
 .st.on{color:var(--ok)} .st.bad{color:var(--err)}
 /* megszakító modul */
 .brk{width:44px;height:84px;background:var(--plate);border:1px solid var(--plate-edge);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 0;color:#1b2125}
@@ -78,24 +65,24 @@ label.tog{display:flex;align-items:center;gap:6px;font-size:calc(13px*var(--fs,1
 .brk .rt{font:600 calc(11px*var(--fs,1.15))/1 var(--f-disp)}
 /* fali kapcsoló */
 .plate{width:62px;height:62px;border-radius:8px;background:var(--plate);border:1px solid var(--plate-edge);display:flex;gap:2px;padding:8px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
-.rock{flex:1;border:1px solid #c4c5c0;border-radius:4px;background:linear-gradient(#fff,#e8e8e4);position:relative;padding:0}
-.rock.on{background:linear-gradient(#dcddd8,#fff)}
+.rock{flex:1;border:1px solid #c4c5c0;border-radius:4px;background:#fff;position:relative;padding:0}
+.rock.on{background:#dcddd8}
 .rock::after{content:"";position:absolute;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;top:7px;background:#c8c9c4}
 .rock.on::after{top:auto;bottom:7px;background:var(--ok)}
-.rock.push::after{top:50%;margin-top:-3px;background:#f2b33a;box-shadow:0 0 4px #f2b33a}
+.rock.push::after{top:50%;margin-top:-3px;background:#d38410}
 .rock.push.down{background:#d4d5d0;box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
 /* nyomógomb doboz */
 .pbox{display:flex;gap:8px;background:var(--box);border-radius:7px;padding:9px 10px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .pb{width:38px;height:38px;border-radius:50%;border:3px solid #111;transition:transform .05s;padding:0;color:#fff;font:700 max(11px,calc(10px*var(--fs,1.15)))/1 var(--f-disp)}
-.pb.g{background:radial-gradient(circle at 40% 35%,#53c26b,#1f7a35)} .pb.r{background:radial-gradient(circle at 40% 35%,#ef5a4c,#a3211a)}
+.pb.g{background:#1f7a35} .pb.r{background:#a3211a}
 .pb.down{transform:scale(.88);box-shadow:inset 0 3px 6px rgba(0,0,0,.5)}
 .pblab{display:flex;gap:8px;justify-content:center;font:600 max(11px,calc(10px*var(--fs,1.15)))/1 var(--f-disp);letter-spacing:.06em;color:var(--muted)}
 .pblab span{width:38px;text-align:center}
 /* izzó */
 .bulb{width:46px;height:46px;border-radius:50%;background:var(--glass);border:2px solid var(--line);position:relative;transition:background .15s,box-shadow .15s}
 .bulb::after{content:"";position:absolute;inset:14px 15px;border:2px solid rgba(0,0,0,.25);border-radius:40% 40% 10% 10%}
-.bulb.lit{background:radial-gradient(circle,#fff6c9,#ffc93a 70%);border-color:#e8a720;box-shadow:0 0 18px 6px rgba(255,196,50,.6)}
-.bulb.over{background:var(--err);box-shadow:0 0 14px var(--err)}
+.bulb.lit{background:#ffcf42;border-color:#d59108}
+.bulb.over{background:var(--err)}
 /* dugalj */
 .sock{width:58px;height:58px;border-radius:8px;background:var(--plate);border:1px solid var(--plate-edge);display:grid;place-items:center}
 .sock i{width:40px;height:40px;border-radius:50%;background:#e2e2de;border:1px solid #c4c5c0;position:relative;display:block}
@@ -114,70 +101,64 @@ label.tog{display:flex;align-items:center;gap:6px;font-size:calc(13px*var(--fs,1
 .seg button{border:0;background:var(--panel);padding:4px 8px;font-size:calc(12px*var(--fs,1.15));font-weight:600}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
 /* kontaktor modul */
-.mod{width:64px;border-radius:5px;background:var(--plate);border:1px solid var(--plate-edge);padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#1b2125}
+.mod{min-width:64px;border-radius:5px;background:var(--plate);border:1px solid var(--plate-edge);padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#1b2125}
 .mod .ind{width:28px;height:8px;border-radius:2px;background:#9ea3a6}
-.mod.on .ind{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.mod.on .ind{background:var(--ok)}
 .mod .nm{font:700 calc(13px*var(--fs,1.15))/1 var(--f-disp)}
 .mini{font-size:calc(12px*var(--fs,1.15));padding:3px 7px;border-radius:6px;border:1px solid var(--line);background:var(--panel);font-weight:600}
-.num{width:52px;font:500 calc(12px*var(--fs,1.15)) var(--f-mono);padding:3px 4px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink)}
+.num{width:5em;font:500 calc(12px*var(--fs)) var(--f-body);padding:3px 4px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink)}
 .bar{width:64px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar b{display:block;height:100%;background:var(--accent);width:0}
 /* feladat panel */
-.task select{width:100%;font:600 calc(15px*var(--fs,1.15)) var(--f-body);padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
-.tdesc{margin:10px 0 0;font-size:calc(14.5px*var(--fs,1.15))}
+.task select{display:block;width:100%;margin-top:8px;font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.tdesc{margin-top:12px;font-size:calc(13px*var(--fs))}
 .tdesc ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts{display:grid;gap:7px;margin-top:16px}
+.res:empty{display:none}
 .res{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .res li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;font-size:calc(13.5px*var(--fs,1.15));line-height:1.35}
 .res li::before{font:700 calc(13px*var(--fs,1.15))/1.35 var(--f-mono);text-align:center}
 .res .ok::before{content:"✓";color:var(--ok)} .res .no::before{content:"✗";color:var(--err)}
 .res .warn::before{content:"!";color:var(--warn)} .res .err::before{content:"✗";color:var(--err)}
-.res .sum{font-weight:600;grid-template-columns:minmax(0,1fr);padding:8px 10px;border-radius:8px;background:var(--panel-2)}
-.res .sum::before{content:none}
+.res .sum{font-weight:600}
 .res .sum.pass{color:var(--ok)}
-.res .hd{grid-template-columns:minmax(0,1fr);font:600 calc(12px*var(--fs,1.15)) var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
-.res .hd::before{content:none}
-.log{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:calc(12.5px*var(--fs,1.15))}
-.log li{border-left:3px solid var(--line);padding-left:8px}
-.log li.err{border-color:var(--err)} .log li.warn{border-color:var(--warn)}
-.log time{font-family:var(--f-mono);color:var(--muted);margin-right:6px}
+.res .sum.fail{color:var(--err)}
+.res .sum.warn{color:var(--warn)}
+.res details{margin:0}
+.res ul{padding:0;margin-top:8px;display:grid;gap:6px}
+.log{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:calc(12.5px*var(--fs));max-height:16em;overflow:auto}
+.log li.err{color:var(--err)} .log li.warn{color:var(--warn)}
+.log time{font-variant-numeric:tabular-nums;color:var(--muted);margin-right:6px}
 details{margin-top:12px;font-size:calc(13px*var(--fs,1.15))}
 summary{cursor:pointer;font-weight:600}
-.wl{margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto;font-family:var(--f-mono);font-size:calc(11.5px*var(--fs,1.15))}
+.wl{margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto;font-size:calc(12px*var(--fs))}
 .note{font-size:calc(12.5px*var(--fs,1.15));color:var(--muted);margin-top:10px}
-.taskside{display:flex;flex-direction:column;gap:14px}
 /* tábla */
-.board .ph{align-items:center}
-.wirebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:calc(13px*var(--fs,1.15));min-height:32px}
-.wirebar .lab{font-family:var(--f-mono);font-size:calc(12px*var(--fs,1.15))}
-.status{font-size:calc(13px*var(--fs,1.15));color:var(--muted);min-height:1.4em;margin:-4px 0 8px}
+.wirebar,.status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:calc(12px*var(--fs));min-height:32px;margin-bottom:6px;color:var(--muted)}
+.wirebar:empty,.wirebar:not(:empty)+.status{display:none}
+.wirebar .lab{color:var(--ink)}
 .status b{color:var(--ink);font-weight:600}
-.scroller{overflow-x:auto;overflow-y:hidden;border-radius:10px;background:
- repeating-linear-gradient(118deg,transparent 0 22px,rgba(0,0,0,.035) 22px 30px),
- repeating-linear-gradient(32deg,transparent 0 40px,rgba(255,255,255,.05) 40px 52px),var(--wood);
- border:1px solid var(--wood-2)}
-.inner{position:relative;width:max-content;min-width:100%;padding:16px 22px 18px}
-.strip{display:flex;position:relative;z-index:2;width:max-content}
+.scroller{overflow-x:auto;overflow-y:hidden;border-radius:6px;background:var(--wood);scrollbar-color:var(--ink) var(--wood)}
+.inner{position:relative;width:max-content;min-width:100%;padding:12px}
+.strip{display:flex;position:relative;z-index:2;width:max-content;margin-inline:auto}
 .strip.top{align-items:flex-end}
-.gapz{height:230px}
-.grp{display:flex;flex-direction:column;border-left:3px solid var(--endplate)}
+.gapz{height:clamp(180px,23vh,250px)}
+.grp{display:flex;flex-direction:column;border-left:3px solid var(--endplate);width:max(calc(80px*var(--fs)),calc(var(--pins)*30px + 6px))}
 .grp:last-child{border-right:3px solid var(--endplate)}
 .strip.bot .grp{flex-direction:column-reverse}
 .grp.virtual{margin-left:22px;border:2px dashed var(--wood-ink);border-radius:4px;padding:2px}
-.gname{height:122px;display:flex;justify-content:center;align-items:flex-end;background:var(--paper);color:var(--paper-ink);border-bottom:1px solid #999;padding:4px 0}
-.strip.bot .gname{align-items:flex-start;border-bottom:0;border-top:1px solid #999}
-.gname span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 max(11px,calc(10.5px*var(--fs,1.15)))/1.05 var(--f-disp);letter-spacing:.09em;text-transform:uppercase;max-height:112px;hyphens:manual}
-.strip.bot .gname span{text-align:end}
+.gname{height:calc(47px*var(--fs));display:grid;place-items:center;background:var(--paper);color:var(--paper-ink);padding:3px}
+.gname span{font-size:max(11px,calc(10.5px*var(--fs)));line-height:1.15;font-weight:650;text-align:center;overflow-wrap:anywhere;hyphens:auto}
 .grp.virtual .gname{background:transparent;color:var(--wood-ink);border:0}
-.cells{display:flex}
-.cell{width:26px;display:flex;flex-direction:column;align-items:stretch}
+.cells{display:flex;justify-content:center}
+.cell{width:30px;display:flex;flex-direction:column;align-items:stretch}
 .strip.bot .cell{flex-direction:column-reverse}
 .band{height:9px}
 .band.gy{background:repeating-linear-gradient(90deg,#2f9a45 0 5px,#e8cf2b 5px 10px)}
 .tl{height:15px;background:var(--paper);color:var(--paper-ink);font:600 max(11px,calc(8.5px*var(--fs,1.15)))/calc(15px*var(--fs,1.15)) var(--f-mono);text-align:center;letter-spacing:-.02em;overflow:hidden;white-space:nowrap}
 .grp.virtual .tl{background:transparent;color:var(--wood-ink)}
-.blk{height:46px;background:linear-gradient(90deg,var(--term-2),var(--term) 30%,var(--term) 70%,var(--term-2));border-right:1px solid var(--term-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.screw{width:19px;height:19px;border-radius:50%;border:1px solid var(--term-ink);background:radial-gradient(circle at 40% 35%,#d4d8db,var(--screw));position:relative;padding:0;transition:transform .08s}
+.blk{height:46px;background:var(--term);border-right:1px solid var(--term-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.screw{width:19px;height:19px;border-radius:50%;border:1px solid var(--term-ink);background:var(--screw);position:relative;padding:0;transition:transform .08s}
 .screw::after{content:"";position:absolute;left:3px;right:3px;top:8px;height:2px;background:var(--term-ink);transform:rotate(-35deg)}
 .screw:hover{transform:scale(1.15)}
 .screw.sel{box-shadow:0 0 0 3px var(--accent);transform:scale(1.15)}
@@ -191,20 +172,21 @@ svg.wires path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 svg.wires g.sel .edge{stroke:var(--accent);stroke-width:8}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:calc(12px*var(--fs,1.15));color:var(--muted);margin-top:8px}
 .legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
-.bwrap{display:grid;grid-template-columns:178px minmax(0,1fr);gap:12px;align-items:start}
-.tray{display:flex;flex-direction:column;gap:9px;background:var(--panel-2);border-radius:10px;padding:12px 10px}
-.tray .chips{flex-direction:column;align-items:stretch;background:none;border:0;padding:0;gap:3px}
+.bwrap{display:grid;grid-template-columns:calc(122px*var(--fs)) minmax(0,1fr);gap:12px;align-items:start}
+.tray{display:flex;flex-direction:column;gap:8px}
+.tray .chips{flex-direction:column;align-items:stretch;gap:2px}
+.tray .btn,.tray .chip{font-size:calc(12px*var(--fs));padding:5px 6px}
 .tray .chip{justify-content:flex-start;text-align:left}
 .wbtns{display:flex;flex-direction:column;gap:6px}
 .wbtns .btn{text-align:left}
-.wago{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(232,236,238,.94);border:1px solid #7f878d;border-radius:6px;padding:3px 5px 5px;box-shadow:0 2px 5px rgba(0,0,0,.35);touch-action:none;color:#1b2125;user-select:none}
+.wago{position:absolute;max-height:100%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(232,236,238,.94);border:1px solid #7f878d;border-radius:6px;padding:3px 5px 5px;box-shadow:0 2px 5px rgba(0,0,0,.35);touch-action:none;color:#1b2125;user-select:none}
 .wago .whead{font:700 max(11px,calc(9.5px*var(--fs,1.15)))/1 var(--f-mono);letter-spacing:.04em;cursor:grab;padding:2px 6px;border-radius:3px;background:rgba(0,0,0,.08);width:100%;text-align:center}
 .wago.drag .whead{cursor:grabbing}
 .wago.sel{box-shadow:0 0 0 3px var(--accent),0 2px 5px rgba(0,0,0,.35)}
 .wago .ports{display:flex;gap:3px}
 .wago .wp{display:flex;flex-direction:column;align-items:center;gap:2px}
 .lever{width:15px;height:11px;background:#ef8a1d;border:1px solid #a95a0b;border-radius:3px 3px 1px 1px}
-.screw.port{width:15px;height:15px;background:radial-gradient(circle,#15181a 45%,#5d6469);border-color:#2a2e31}
+.screw.port{width:15px;height:15px;background:#15181a;border-color:#2a2e31}
 .screw.port::after{content:none}
 .screw.port{position:relative}
 .screw.port::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--wc,transparent)}
@@ -214,67 +196,92 @@ svg.wires g.sel .edge{stroke:var(--accent);stroke-width:8}
 .wn{font:600 max(11px,calc(8px*var(--fs,1.15)))/1 var(--f-mono);color:#5a646b}
 .wp.has .wn{color:#1b2125}
 .wago .pd{width:10px}
-@media (max-width:760px){.bwrap{grid-template-columns:minmax(0,1fr)}.tray .chips,.wbtns{flex-direction:row;flex-wrap:wrap}}
-@media (max-width:600px){h1{font-size:calc(25px*var(--fs,1.15))}.gapz{height:200px}}
-.cabg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.cabi{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-weight:600;font-size:calc(13px*var(--fs,1.15))}
-.cabb{display:flex;align-items:center;gap:6px}.cabb b{min-width:14px;text-align:center}.strip:empty{min-height:56px}.strip:empty::before{content:'Üres sor – az alkatrészeket a szekrényből add hozzá';color:var(--muted);font-size:calc(13px*var(--fs,1.15));padding:16px;display:block}
-.grp{min-width:calc(66px*var(--fs,1.15))}.cells{justify-content:center}
-.gname{height:calc(50px*var(--fs,1.15));padding:3px 2px;align-items:center}.strip.bot .gname{align-items:center}
-.gname span,.strip.bot .gname span{writing-mode:horizontal-tb;transform:none;text-transform:none;letter-spacing:0;font:700 calc(12px*var(--fs,1.15))/1.1 var(--f-nar);font-stretch:75%;text-align:center;max-height:none;overflow-wrap:anywhere;hyphens:auto}
+#cab{margin:0;padding:0}
+#cab summary{padding:10px 14px}
+.cabg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 24px;padding:0 14px 12px;max-height:50vh;overflow:auto}
+.cabi,.cabb{display:flex;align-items:center;gap:6px}
+.cabi{justify-content:space-between;font-size:calc(12px*var(--fs));padding:3px 0}
+.cabb b{min-width:18px;text-align:center}
+.cabb button{width:32px;height:32px;padding:0;font-size:18px}
+.strip:empty{min-height:calc(47px*var(--fs) + 70px)}
+#cab[open]~.board.empty{display:none}
+@media(min-width:981px) and (max-height:840px){
+ body{padding-block:8px}header.top{margin-bottom:8px}
+ .workspace{gap:7px}.workspace .panel{padding:10px 12px}#cab summary{padding:6px 12px}
+ .brk{height:64px;padding:3px 0}.brk .lev{flex-shrink:0}.brk .rt{font-size:11px}
+ .devs{gap:8px}.front{gap:14px 20px}.sect{gap:5px}
+ .gapz{height:160px}.inner{padding:8px}.gname{height:calc(42px*var(--fs))}
+ .tray{gap:5px}.ph,.status,.wirebar{margin-bottom:4px}.legend{margin-top:5px}
+}
+@media(max-width:980px){.row{grid-template-columns:minmax(0,1fr)}.acts{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}}
+@media(max-width:720px){
+ .panel{padding:10px}.front{gap:12px 18px}
+ .bwrap{grid-template-columns:minmax(0,1fr)}.tray,.tray .chips,.wbtns{flex-direction:row;flex-wrap:wrap;align-items:center}
+ .tray h3:first-child{display:none}.chips{width:100%}.tray .chip{gap:4px}.chip .sw{width:16px}
+ .gapz{height:180px}.acts{grid-template-columns:repeat(2,minmax(0,1fr))}.acts .btn{font-size:calc(12px*var(--fs));padding:6px;overflow-wrap:anywhere}
+ #solN[hidden]+#check{grid-column:1/-1}
+ .inner{padding:8px}.cell{width:25px}.grp{width:max(calc(64px*var(--fs)),calc(var(--pins)*25px + 6px))}
+ .gname span{font-size:max(11px,calc(9.5px*var(--fs)))}
+ .brk{height:70px}.front{gap:10px}.devs{gap:6px}.dev .cap{font-size:calc(11px*var(--fs))}
+ .plate{width:52px;height:52px;padding:5px}.bgsw{flex-wrap:wrap}
+}
 .bgsw{display:inline-flex;gap:5px;align-items:center;font-size:calc(13px*var(--fs,1.15))}.bgs{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
 .bgs[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}#bgc{width:26px;height:22px;padding:0;border:0;background:none}
 </style>
 </head><body>
 <div class="wrap">
 <header class="top">
- <div>
-  <h1>Szerelőtábla gyakorló</h1><button class="mini" id="theme"></button><span class="fsz"><button class="mini" id="fsm" aria-label="Kisebb betű">A−</button><button class="mini" id="fsp" aria-label="Nagyobb betű">A+</button></span>
-  <p>A sorkapcsok kiosztása a munkaasztalod címkelapját követi. Kösd be a vezetékeket lent, működtesd a kapcsolókat a kezelőoldalon, és ellenőriztesd a vizsgatételt.</p>
+ <h1>Szerelőtábla gyakorló</h1>
+ <div class="tools">
+  <button class="mini" id="theme"></button>
+  <button class="mini" id="fsm" aria-label="Kisebb betű">A−</button>
+  <button class="mini" id="fsp" aria-label="Nagyobb betű">A+</button>
  </div>
 </header>
 
-<div class="row">
- <section class="panel">
-  <div class="ph"><h2>Kezelőoldal</h2><span class="sub">Kapcsolók: kattintás · Nyomógombok: nyomva tartás</span></div>
-  <div class="front" id="front"></div>
- </section>
+<main class="row">
  <div class="taskside">
   <section class="panel task">
-   <div class="ph"><h2>Vizsgatétel</h2></div>
-   <label for="task" class="note" style="display:block;margin:0 0 6px">Válassz feladatot</label>
+   <label for="task">Feladat</label>
    <select id="task"></select>
    <div class="tdesc" id="tdesc"></div>
    <div class="acts">
-    <button class="btn primary" id="check">Ellenőrzés</button>
-    <button class="btn" id="sol">Megoldás betöltése</button>
-    <button class="btn danger" id="clear">Tábla ürítése</button>
+    <button class="btn" id="needs">Alkatrészek felhelyezése</button>
+    <button class="btn" id="sol">Minta betöltése</button>
+    <button class="btn" id="solN" hidden>Nullás minta betöltése</button>
+    <button class="btn primary" id="check">Bekötés ellenőrzése</button>
    </div>
-   <ul class="res" id="results"></ul>
-   <details id="wdet"><summary>Jelenlegi kötések (<span id="wcount">0</span>)</summary><ol class="wl" id="wlist"></ol></details>
+   <div class="res" id="results" aria-live="polite"></div>
+   <details id="wdet"><summary>Kötések (<span id="wcount">0</span>)</summary><ol class="wl" id="wlist"></ol></details>
   </section>
-  <section class="panel">
-   <div class="ph"><h2>Események</h2><button class="mini" id="clog">Törlés</button></div>
+  <section class="panel" id="events" hidden>
+   <div class="ph"><h2>Események</h2><button class="mini" id="clog">Napló törlése</button></div>
    <ul class="log" id="log"></ul>
   </section>
  </div>
-</div>
-
-<section class="panel" id="cab"><div class="ph"><h2>Alkatrészszekrény</h2><span class="sub">Minden alkatrész itt van; a tábla üresen indul</span><button class="mini" id="needs">Feladat alkatrészei</button></div><div class="cabg" id="cabg"></div></section>
-<section class="panel board">
+ <div class="workspace">
+ <details class="panel" id="cab">
+  <summary>Alkatrészszekrény</summary>
+  <div class="cabg" id="cabg"></div>
+ </details>
+ <section class="panel front" id="front" aria-label="Kezelőoldal"></section>
+ <section class="panel board" id="board">
  <div class="ph">
   <h2>Sorkapcsok</h2>
-  <div class="wirebar" id="wirebar"></div>
-  <label class="tog"><input type="checkbox" id="showpot" checked> Feszültség jelzése a kapcsokon</label><label class="tog"><input type="checkbox" id="ortho"> 90°-os vezetékek</label><span class="bgsw" id="bgsw">Háttér:</span>
+  <label class="tog"><input type="checkbox" id="showpot" checked> Potenciálok</label>
+  <label class="tog"><input type="checkbox" id="ortho"> 90°-os vezetékek</label>
+  <span class="bgsw" id="bgsw">Háttér</span>
  </div>
- <div class="status" id="status">Kattints egy csavarra, majd egy másikra: a kettő közé bekerül egy vezeték a kiválasztott színnel. Vezetékre kattintva kijelölöd, a Delete gomb törli.</div>
+ <div class="wirebar" id="wirebar"></div>
+ <div class="status" id="status"></div>
  <div class="bwrap">
  <aside class="tray" aria-label="Szerszámtálca">
   <h3>Vezeték</h3>
   <div class="chips" id="colors" role="group" aria-label="Vezeték színe"></div>
-  <h3>Wago</h3>
+  <h3 title="A fejlécnél húzható. Egy nyílásba egy vezeték kerülhet.">Wago</h3>
   <div class="wbtns"><button class="btn" id="wago3">+ 3 pólusú</button><button class="btn" id="wago5">+ 5 pólusú</button></div>
-  <p class="note" style="margin:0">A wago a tábla közepére kerül, a fejénél fogva odébb húzhatod. Minden nyílása egy közös pont, egy nyílásba egy vezeték.</p>
   <button class="btn" id="undo" title="Ctrl+Z">Visszavonás</button>
+  <button class="btn danger" id="clear">Kötések törlése</button>
  </aside>
  <div class="scroller" id="scroller">
   <div class="inner" id="inner">
@@ -285,13 +292,13 @@ svg.wires g.sel .edge{stroke:var(--accent);stroke-width:8}
   </div>
  </div>
  </div>
- <div class="legend">
+ <div class="legend" id="legend" aria-label="Kapocspotenciálok">
   <span><i style="background:#7a4a24"></i>L1</span><span><i style="background:#111"></i>L2</span><span><i style="background:#7f868c"></i>L3</span>
   <span><i style="background:#2d6fd0"></i>N</span><span><i style="background:repeating-linear-gradient(90deg,#2f9a45 0 3px,#e8cf2b 3px 6px)"></i>PE</span>
-  <span>A csavar alatti jelölés mutatja, milyen potenciálon van a kapocs (mint a feszültségvizsgáló).</span>
  </div>
- <p class="note">A 105-ös és 106-os kapcsolóknál a címkelap nem jelöli a közös kapcsot – itt az <b>1-es a közös</b>. A motor nincs a táblán, ezért virtuális motorként (U1 V1 W1 / U2 V2 W2 kivezetés) a jobb alsó sor végére került.</p>
-</section>
+ </section>
+ </div>
+</main>
 </div>
 <script>
 /* ===== Szerelőtábla – szimulációs motor ===== */
@@ -330,9 +337,9 @@ const BOT=[
  {dev:'SVA',name:'Váltókapcsoló 106',t:[['1','1',C.K],['2','2',C.K],['3','3',C.K]]},
  {dev:'SK',name:'Keresztváltó­kapcsoló 107',t:[['1','1',C.W],['2','2',C.W],['3','3',C.W],['4','4',C.W]]},
  {dev:'SVB',name:'Váltókapcsoló 106',t:[['1','1',C.B],['2','2',C.B],['3','3',C.B]]},
- {dev:'B1',name:'Nyomó­kapcsoló 101N',t:[['1','1',C.R],['2','2',C.R]]},
- {dev:'B2',name:'Nyomó­kapcsoló 101N',t:[['1','1',C.Y],['2','2',C.Y]]},
- {dev:'B3',name:'Nyomó­kapcsoló 101N',t:[['1','1',C.G],['2','2',C.G]]},
+ {dev:'B1',name:'101N (1)',t:[['1','1',C.R],['2','2',C.R]]},
+ {dev:'B2',name:'101N (2)',t:[['1','1',C.Y],['2','2',C.Y]]},
+ {dev:'B3',name:'101N (3)',t:[['1','1',C.G],['2','2',C.G]]},
  {dev:'S1',name:'Egypólusú kapcsoló 101',t:[['1','1',C.B],['2','2',C.B]]},
  {dev:'S2',name:'Kétpólusú kapcsoló 102',t:[['1','1·L',C.R],['2','2·L',C.R],['3','3·N',C.NV],['4','4·N',C.NV]]},
  {dev:'S5',name:'Csillárkapcsoló 105',t:[['1','1',C.Y],['2','2',C.Y],['3','3',C.Y]]},
@@ -656,7 +663,7 @@ const TASKS=[
 ];
 if(typeof module!=='undefined')module.exports={TASKS};
 /* ===== Felület ===== */
-const WCOL={BR:{n:'Barna',c:'#7a4a24'},K:{n:'Fekete',c:'#1d1e20'},GR:{n:'Szürke',c:'#8d949a'},B:{n:'Kék',c:'#2d6fd0'},GY:{n:'Zöld-sárga',c:'gy'},R:{n:'Piros (vezérlés)',c:'#cc3427'}};
+const WCOL={BR:{n:'Barna',c:'#7a4a24'},K:{n:'Fekete',c:'#1d1e20'},GR:{n:'Szürke',c:'#8d949a'},B:{n:'Kék',c:'#2d6fd0'},GY:{n:'Zöld-sárga',c:'gy'},R:{n:'Piros',c:'#cc3427'}};
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let task=TASKS[0],wires=[],wagos=[],selG=null,undoStack=[],color='BR',selT=null,selW=null,s=newState(),R=null,log=[];
@@ -665,11 +672,12 @@ const screwEl=new Map(),pos={},REF={};
 /* --- színválasztó --- */
 for(const k in WCOL){const b=document.createElement('button');b.className='chip';b.dataset.c=k;
  b.innerHTML=`<span class="sw" style="background:${WCOL[k].c==='gy'?'repeating-linear-gradient(90deg,#2f9a45 0 5px,#e8cf2b 5px 10px)':WCOL[k].c}"></span>${WCOL[k].n}`;
- b.onclick=()=>{color=k;if(selW!==null){pushUndo();wires[selW].color=k;changed();}paintChips();};$('colors').append(b);}
+ b.onclick=()=>{color=k;if(selW!==null){pushUndo();wires[selW].color=k;changed();paintSel();}paintChips();};$('colors').append(b);}
 function paintChips(){for(const b of $('colors').children)b.setAttribute('aria-pressed',b.dataset.c===color);}
 
 /* --- sorkapcsok --- */
 function buildStrip(el,groups,top){for(const g of groups){const d=document.createElement('div');d.className='grp'+(g.virtual?' virtual':'');
+ d.style.setProperty('--pins',g.t.length);
  d.innerHTML=`<div class="gname"><span>${g.name}</span></div>`;const cells=document.createElement('div');cells.className='cells';
  for(const[id,lab,col]of g.t){const t=g.dev+':'+id,c=document.createElement('div');c.className='cell';
   c.innerHTML=`<span class="band${col==='gy'?' gy':''}" style="${col==='gy'?'':'background:'+col}"></span><span class="tl">${lab}</span><span class="blk"><button class="screw" aria-label="${TLABEL[t]}"></button><span class="pd"></span></span>`;
@@ -684,6 +692,12 @@ const xg=extras.map(e=>({dev:e.id,name:DEV[e.id],t:BOT.find(x=>x.dev===XT[e.type
 buildStrip($('stripBot'),[...BOT.filter(g=>placed.has(g.dev)),...xg],false);lastPot='';measure();}
 
 function measure(){const inner=$('inner'),b=inner.getBoundingClientRect();
+ if(!b.width)return;
+ // A korábban magasabb táblán mentett összekötők se kerüljenek a látható terület alá.
+ for(const node of inner.querySelectorAll('.wago')){
+  const g=wagos.find(x=>x.id===node.dataset.g);
+  node.style.top=Math.min(g.y,inner.offsetHeight-node.offsetHeight)+'px';
+ }
  for(const[t,{sc}]of screwEl){const r=sc.getBoundingClientRect();pos[t]={x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,top:sc.dataset.top==='m'?null:sc.dataset.top==='1'};}
  const svg=$('wires');svg.setAttribute('width',inner.offsetWidth);svg.setAttribute('height',inner.offsetHeight);drawWires();}
 
@@ -715,10 +729,10 @@ function clickTerm(t){selW=null;selG=null;paintWagoSel();
  paintSel();drawWires();}
 function paintSel(){for(const[t,{sc}]of screwEl)sc.classList.toggle('sel',t===selT);
  const wb=$('wirebar');
- if(selW!==null){const w=wires[selW];wb.innerHTML=`<span class="lab">${TLABEL[w.a]} → ${TLABEL[w.b]}</span><span>(${WCOL[w.color].n})</span><button class="mini" id="delw">Törlés</button><span class="note" style="margin:0">Színcseréhez válassz színt a tálcán.</span>`;
+ if(selW!==null){const w=wires[selW];wb.innerHTML=`<span class="lab">${TLABEL[w.a]} → ${TLABEL[w.b]}</span><span>(${WCOL[w.color].n})</span><button class="mini" id="delw" title="Delete">Vezeték törlése</button>`;
   $('delw').onclick=delSel;}
  else if(selG!==null){const g=wagos.find(x=>x.id===selG);wb.innerHTML=`<span class="lab">${wagoName(g)}</span><button class="mini" id="delg">Wago törlése</button><span class="note" style="margin:0">A bekötött vezetékei is törlődnek.</span>`;$('delg').onclick=delSel;}
- else if(selT!==null)wb.innerHTML=`<span class="lab">${TLABEL[selT]}</span><span>→ válaszd ki a másik kapcsot (Esc: mégse)</span>`;
+ else if(selT!==null)wb.innerHTML=`<span class="lab">${TLABEL[selT]}</span><span>Válaszd ki a másik kapcsot.</span>`;
  else wb.innerHTML='';}
 function delSel(){if(selG!==null){pushUndo();const id=selG;wagos=wagos.filter(g=>g.id!==id);wires=wires.filter(w=>!w.a.startsWith(id+':')&&!w.b.startsWith(id+':'));selG=null;renderWagos();changed();paintSel();return;}
  if(selW===null)return;pushUndo();wires.splice(selW,1);selW=null;changed();paintSel();}
@@ -741,12 +755,12 @@ function renderWagos(){const inner=$('inner');inner.querySelectorAll('.wago').fo
  lastPot='';measure();}
 function paintWagoSel(){document.querySelectorAll('.wago').forEach(n=>n.classList.toggle('sel',n.dataset.g===selG));}
 function dragWago(h,d,g){let st=null;
- h.addEventListener('pointerdown',e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId);}catch(_){}st={x:e.clientX,y:e.clientY,gx:g.x,gy:g.y,moved:false,snap:JSON.stringify({wires,wagos})};});
+ h.addEventListener('pointerdown',e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId);}catch(_){}st={x:e.clientX,y:e.clientY,gx:d.offsetLeft,gy:d.offsetTop,moved:false,snap:JSON.stringify({wires,wagos})};});
  h.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.hypot(dx,dy)<4)return;st.moved=true;d.classList.add('drag');
   const inner=$('inner');g.x=Math.max(0,Math.min(inner.offsetWidth-d.offsetWidth,st.gx+dx));g.y=Math.max(0,Math.min(inner.offsetHeight-d.offsetHeight,st.gy+dy));
   d.style.left=g.x+'px';d.style.top=g.y+'px';measure();});
  const end=()=>{if(!st)return;d.classList.remove('drag');
-  if(st.moved){undoStack.push(st.snap);save();}else{selG=selG===g.id?null:g.id;selW=null;selT=null;paintWagoSel();paintSel();drawWires();}st=null;};
+  if(st.moved){undoStack.push(st.snap);$('undo').disabled=false;save();}else{selG=selG===g.id?null:g.id;selW=null;selT=null;paintWagoSel();paintSel();drawWires();}st=null;};
  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
  h.tabIndex=0;h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selG=g.id;selW=selT=null;paintWagoSel();paintSel();}});}
 function addWago(n){pushUndo();let k=1;while(wagos.some(g=>g.id==='WG'+k))k++;
@@ -755,11 +769,11 @@ function addWago(n){pushUndo();let k=1;while(wagos.some(g=>g.id==='WG'+k))k++;
  labelWago(g);wagos.push(g);selG=g.id;selW=selT=null;renderWagos();changed();paintSel();}
 $('wago3').onclick=()=>addWago(3);$('wago5').onclick=()=>addWago(5);
 
-function potText(p){return p===null?'nincs feszültség':p==='N'?'nulla (N)':p==='PE'?'védővezető (PE)':'fázis '+p+' · 230 V a nullához';}
+function potText(p){return p===null?'nincs feszültség':p==='N'?'nulla (N)':p==='PE'?'védővezető (PE)':'fázis '+p+' (230 V a nullához)';}
 let hovered=null;
-function hoverTerm(t){hovered=t;showHover();}
+function hoverTerm(t){hovered=t;if(t)showHover();else status('Vezeték hozzáadásához válassz két kapcsot.');}
 function showHover(){if(!hovered)return;const n=wires.filter(w=>w.a===hovered||w.b===hovered).length;
- status(`<b>${TLABEL[hovered]}</b> — ${R?potText(R.pot(hovered)):''} · ${n} vezeték`);}
+ status(`<b>${TLABEL[hovered]}</b><span>${R?potText(R.pot(hovered)):''}</span><span>${n} vezeték</span>`);}
 function status(h){$('status').innerHTML=h;}
 
 /* --- kezelőoldal --- */
@@ -781,7 +795,7 @@ sect('Elosztó',[['FI','FI 30mA','4P'],['Q1','Q1','C16 3P'],['Q2','Q2','B10'],['
 const plate=(cap,keys,push)=>{const d=reg(el(`<div class="dev"><div class="plate">${keys.map(k=>`<button class="rock${push?' push':''}" data-r="sw${k}" aria-label="${cap}"></button>`).join('')}</div><span class="cap">${cap}</span><span class="st" data-r="swst${keys[0]}"></span></div>`));
  keys.forEach(k=>{const b=REF['sw'+k];if(push)hold(b,k);else b.onclick=()=>{s.sw[k]=!s.sw[k];step();};});return d;};
 sect('Kapcsolók',[plate('101',['S1']),plate('102',['S2']),plate('105',['S5a','S5b']),plate('106 (A)',['SVA']),plate('107',['SK']),plate('106 (B)',['SVB']),
- plate('101N /1',['B1'],1),plate('101N /2',['B2'],1),plate('101N /3',['B3'],1)]);
+ plate('101N (1)',['B1'],1),plate('101N (2)',['B2'],1),plate('101N (3)',['B3'],1)]);
 // nyomógombok
 const pbox=(cap,btns)=>{const d=reg(el(`<div class="dev"><div class="pbox">${btns.map(([k,c,l])=>`<button class="pb ${c}" data-r="pb${k}" aria-label="${cap} ${l}">${c==='g'?'I':'O'}</button>`).join('')}</div><div class="pblab">${btns.map(b=>`<span>${b[2]}</span>`).join('')}</div><span class="cap">${cap}</span></div>`));
  btns.forEach(([k])=>hold(REF['pb'+k],k));return d;};
@@ -809,7 +823,7 @@ const readT=()=>{const v=id=>Math.max(1,Math.min(120,+$(id).value||1))*1000;s.ir
 /* --- szimuláció lépés + kirajzolás --- */
 function step(){const ev=[];R=settle(s,wires,ev);for(const e of ev)addLog(e);render();updX();}
 function addLog(e){log.unshift({...e,t:(s.now/1000).toFixed(1)});log=log.slice(0,30);renderLog();}
-function renderLog(){$('log').innerHTML=log.length?log.map(e=>`<li class="${e.kind}"><time>${e.t}s</time>${e.msg}</li>`).join(''):'<li>Még nincs esemény. Zárlatok, leoldások és hibás kötések itt jelennek meg.</li>';}
+function renderLog(){$('events').hidden=!log.length;$('log').innerHTML=log.map(e=>`<li class="${e.kind}"><time>${e.t} s</time>${e.msg}</li>`).join('');}
 $('clog').onclick=()=>{log=[];renderLog();};
 const tog=(k,c,v)=>REF[k]&&REF[k].classList.toggle(c,!!v);
 const txt=(k,t,c)=>{const n=REF[k];if(!n)return;n.textContent=t;n.className='st'+(c?' '+c:'');};
@@ -837,7 +851,7 @@ function render(){const o=s.out;
  let sig='';const pots={};for(const t of screwEl.keys()){pots[t]=(t.startsWith('WG')?R.pot(t.split(':')[0]+':hub'):R.pot(t))||'';sig+=t+pots[t]+',';}
  if(sig!==lastPot){lastPot=sig;for(const[t,{pd}]of screwEl)pd.className='pd '+pots[t];}
  showHover();}
-$('showpot').onchange=e=>$('inner').classList.toggle('hidepot',!e.target.checked);
+$('showpot').onchange=e=>{$('inner').classList.toggle('hidepot',!e.target.checked);$('legend').hidden=!e.target.checked;};
 
 /* --- alkatrészszekrény: minden alkatrész itt van, a tábla üresen indul --- */
 let ortho=!!store.get('szt1:ortho');
@@ -852,15 +866,16 @@ const CAT=[{n:'N sín (3 fázis)',d:['N3']},{n:'Q1 3P C16A megszakító',d:['Q1'
 const FM={brkQ1:'Q1',brkQ2:'Q2',brkQ3:'Q3',swS1:'S1',swS2:'S2',swS5a:'S5',swSVA:'SVA',swSK:'SK',swSVB:'SVB',swB1:'B1',swB2:'B2',swB3:'B3',pbPBLg:'PBL',pbPBSe:'PBS',pbPBRg:'PBR',bulbH1:'H1',bulbH2:'H2',bulbH3:'H3',sock:'XS',motor:'M',modMK1:'MK1',modMK2:'MK2',modMK3:'MK3',modMV:'MV',modKI:'KI',modIR:'IR',modLA:'LA',modBM:'BM'};
 const XR={},CABN=[];
 $('front').append(el('<div class="sect" id="xsect" style="display:none"><h3>Hozzáadott eszközök</h3><div class="devs" id="xdevs"></div></div>'));
-function updFront(){for(const[r,d]of Object.entries(FM)){const n=REF[r]&&REF[r].closest('.dev');if(n)n.style.display=placed.has(d)?'':'none';}
+function updFront(){$('front').hidden=!placed.size&&!extras.length;
+ for(const[r,d]of Object.entries(FM)){const n=REF[r]&&REF[r].closest('.dev');if(n)n.style.display=placed.has(d)?'':'none';}
 $('xsect').style.display=extras.length?'':'none';
 document.querySelectorAll('#front .sect').forEach(x=>{x.style.display=[...x.querySelectorAll('.dev')].some(n=>n.style.display!=='none')?'':'none';});}
 function cnt(c){return c.d.filter(i=>placed.has(i)).length+(c.x?extras.filter(e=>e.type===c.x).length:0);}
-function paintCab(){for(const[c,m,b,p]of CABN){const n=cnt(c);b.textContent=n;m.disabled=!n;p.disabled=!c.x&&n>=c.d.length;p.textContent=p.disabled?'max':'+ Hozzáad';}}
-function afterPlace(){rebuildStrips();updFront();paintCab();changed();}
+function paintCab(){for(const[c,m,b,p]of CABN){const n=cnt(c);b.textContent=n;m.disabled=!n;p.disabled=!c.x&&n>=c.d.length;}}
+function afterPlace(){rebuildStrips();updFront();paintCab();changed();paintSel();}
 function ensurePlaced(ws){let ch=false;for(const w of ws)for(const t of[w.a,w.b]){const v=dv(t);if(LEG.has(v)&&!placed.has(v)){placed.add(v);ch=true;}}if(ch){rebuildStrips();updFront();paintCab();}}
-$('needs').onclick=()=>{if(task.sol){ensurePlaced(task.sol);changed();}};
-for(const c of CAT){const d=el(`<div class="cabi"><span>${c.n}</span><span class="cabb"><button class="mini">−</button><b>0</b><button class="mini">+ Hozzáad</button></span></div>`);
+$('needs').onclick=()=>{if(task.sol){ensurePlaced(task.sol);$('cab').open=false;changed();}};
+for(const c of CAT){const d=el(`<div class="cabi"><span>${c.n}</span><span class="cabb"><button class="mini" aria-label="${c.n} eltávolítása">−</button><b>0</b><button class="mini" aria-label="${c.n} hozzáadása">+</button></span></div>`);
 const[m,p]=d.querySelectorAll('button');CABN.push([c,m,d.querySelector('b'),p]);
 p.onclick=()=>{const f=c.d.find(i=>!placed.has(i));if(f){placed.add(f);afterPlace();}else if(c.x)addX(c.x);};
 m.onclick=()=>{const xs=c.x?extras.filter(e=>e.type===c.x):[];if(xs.length)return removeX(xs[xs.length-1].id);
@@ -891,41 +906,62 @@ for(const t in TLABEL)if(t[0]==='x')delete TLABEL[t];extras=[];}
 /* --- feladatok --- */
 const sel=$('task');let og=null,lastG='';
 for(const t of TASKS){if(t.grp!==lastG){og=document.createElement('optgroup');og.label=t.grp;sel.append(og);lastG=t.grp;}const o=document.createElement('option');o.value=t.id;o.textContent=t.title;og.append(o);}
-sel.onchange=()=>loadTask(sel.value);
-function save(){store.set('szt1:'+task.id,{wires,wagos,jumper:s.jumper,placed:[...placed],extras:extras.map(e=>({id:e.id,type:e.type}))});store.set('szt1:last',task.id);}
+sel.onchange=()=>{location.hash=sel.value;};
+window.addEventListener('hashchange',()=>loadTask(location.hash.slice(1)));
+function save(){store.set('szt1:'+task.id,{wires,wagos,jumper:s.jumper,placed:[...placed],extras:extras.map(e=>({id:e.id,type:e.type}))});}
 function loadTask(id){task=TASKS.find(t=>t.id===id)||TASKS[0];sel.value=task.id;const d=store.get('szt1:'+task.id);
  wagos=d&&Array.isArray(d.wagos)?d.wagos.filter(g=>g&&/^WG\d+$/.test(g.id)&&(g.n===3||g.n===5)):[];wagos.forEach(labelWago);clearX();((d&&d.extras)||[]).filter(e=>e&&XT[e.type]&&/^x\w+_\d+$/.test(e.id)&&e.id.startsWith('x'+e.type+'_')).forEach(e=>addX(e.type,e.id,true));placed.clear();if(d&&Array.isArray(d.placed))d.placed.forEach(i=>LEG.has(i)&&placed.add(i));else if(d&&Array.isArray(d.wires))d.wires.forEach(w=>w&&[w.a,w.b].forEach(t=>{const v=String(t).split(':')[0];if(LEG.has(v))placed.add(v);}));selG=null;renderWagos();
  wires=d&&Array.isArray(d.wires)?d.wires.filter(w=>w&&TLABEL[w.a]&&TLABEL[w.b]&&WCOL[w.color]&&okT(w.a)&&okT(w.b)):[];rebuildStrips();updFront();paintCab();
  const j=d&&d.jumper||task.jumper||'Y';resetSim();s.jumper=j;undoStack=[];selT=selW=null;
- $('tdesc').innerHTML=`<div>${task.desc}</div>${task.expect.length?'<ul>'+task.expect.map(x=>`<li>${x}</li>`).join('')+'</ul>':''}`;
- $('sol').disabled=!task.sol;$('needs').disabled=!task.sol;$('results').innerHTML='';disarm();changed(true);paintSel();}
+ $('tdesc').innerHTML=`<div>${task.desc}</div>${task.expect.length?'<details><summary>Követelmények</summary><ul>'+task.expect.map(x=>`<li>${x}</li>`).join('')+'</ul></details>':''}`;
+ $('sol').hidden=$('needs').hidden=!task.sol;$('solN').hidden=!task.neutralSol;
+ $('cab').open=!placed.size&&!extras.length&&!wagos.length;
+ $('wdet').open=false;log=[];renderLog();store.set('szt1:last',task.id);
+ changed(true);paintSel();}
 function resetSim(){const old=s;s=newState();s.jumper=old.jumper;readT();}
-function changed(noSave){if(!noSave)save();step();drawWires();
+function changed(noSave){if(!noSave)save();disarm();$('results').replaceChildren();
+ $('undo').disabled=!undoStack.length;$('clear').disabled=!wires.length&&!wagos.length;
+ $('wdet').hidden=!wires.length;
+ $('board').classList.toggle('empty',!placed.size&&!extras.length&&!wagos.length&&!undoStack.length);
+ hoverTerm(null);
+ step();drawWires();
  $('wcount').textContent=wires.length;$('wlist').innerHTML=wires.map(w=>`<li>${TLABEL[w.a]} → ${TLABEL[w.b]} <span style="color:var(--muted)">(${WCOL[w.color].n.toLowerCase()})</span></li>`).join('');}
 
 // kétlépcsős megerősítés
 let armed=null,armT=0;
-function disarm(){armed=null;$('sol').textContent='Megoldás betöltése';$('clear').textContent='Tábla ürítése';$('sol').classList.remove('armed');$('clear').classList.remove('armed');}
-function confirmBtn(b,label,fn){if((!wires.length&&!wagos.length)||armed===b){disarm();fn();return;}disarm();armed=b;b.textContent=label;b.classList.add('armed');clearTimeout(armT);armT=setTimeout(disarm,4000);}
-$('sol').onclick=()=>confirmBtn($('sol'),'Felülírja a kötést – biztos?',()=>{pushUndo();wires=task.sol.map(w=>({...w}));ensurePlaced(wires);wagos=[];selG=null;renderWagos();resetSim();s.jumper=task.jumper||'Y';changed();
- $('results').innerHTML='<li class="sum">Betöltöttem a mintamegoldást. Nézd át a kötéseket, próbáld ki a kezelőoldalon, majd töröld és kösd be magad.</li>';});
-$('clear').onclick=()=>confirmBtn($('clear'),'Vezetékek és wagók törlése – biztos?',()=>{pushUndo();wires=[];wagos=[];selW=null;selG=null;renderWagos();resetSim();changed();paintSel();$('results').innerHTML='';});
+function disarm(){clearTimeout(armT);if(armed){armed.classList.remove('armed');armed.textContent=armed.dataset.label;armed=null;}
+ $('sol').textContent=task.neutralSol?'Fázisos minta betöltése':'Minta betöltése';}
+function confirmBtn(b,label,fn){if((!wires.length&&!wagos.length)||armed===b){disarm();fn();return;}disarm();armed=b;b.dataset.label=b.textContent;b.textContent=label;b.classList.add('armed');armT=setTimeout(disarm,4000);}
+function loadSample(button,sample){confirmBtn(button,'Kötések felülírása?',()=>{
+ pushUndo();wires=sample.map(w=>({...w}));ensurePlaced(wires);$('cab').open=false;
+ wagos=[];selT=selW=selG=null;renderWagos();resetSim();s.jumper=task.jumper||'Y';changed();paintSel();
+});}
+$('sol').onclick=()=>loadSample($('sol'),task.sol);
+$('solN').onclick=()=>loadSample($('solN'),task.neutralSol);
+$('clear').onclick=()=>confirmBtn($('clear'),'Biztosan törlöd?',()=>{pushUndo();wires=[];wagos=[];selT=selW=selG=null;renderWagos();resetSim();changed();paintSel();});
 
-$('check').onclick=()=>{const out=[];
- if(!wires.length){$('results').innerHTML='<li class="sum">Még nincs bekötve vezeték.</li>';return;}
- let fails=0,n=0;
- if(task.test){const r=rig(wires,{jumper:s.jumper});r.s.la.T=s.la.T;r.s.bm.T=s.bm.T;task.test(r);n=r.res.length;fails=r.res.filter(x=>!x.ok).length;
-  out.push(`<li class="sum ${fails?'':'pass'}">${fails?`${n-fails}/${n} működési próba sikeres`:'Minden működési próba rendben ✓'}</li>`,'<li class="hd">Működés</li>');
-  r.res.forEach(x=>out.push(`<li class="${x.ok?'ok':'no'}">${x.msg}</li>`));}
- const st=staticChecks(wires);out.push('<li class="hd">Szerelési szabályok</li>');
- out.push(...(st.length?st.map(x=>`<li class="${x.kind}">${x.msg}</li>`):['<li class="ok">Színek, PE és a fázis kapcsolása rendben</li>']));
- $('results').innerHTML=out.join('');};
+$('check').onclick=()=>{
+ const results=$('results');
+ if(!wires.length){results.textContent='Az ellenőrzéshez köss be legalább egy vezetéket.';return;}
+ const issues=staticChecks(wires),passed=[];
+ if(task.test){
+  const r=rig(wires,{jumper:s.jumper});r.s.la.T=s.la.T;r.s.bm.T=s.bm.T;task.test(r);
+  for(const x of r.res){if(x.ok)passed.push(x);else issues.push({kind:'no',msg:x.msg});}
+ }
+ const failed=issues.some(x=>x.kind!=='warn');
+ const summary=failed?'Hibás bekötés':issues.length?'Ellenőrizd a jelzett kötéseket.':task.test?'A bekötés rendben van.':'Nincs jelzett szerelési hiba.';
+ let html=`<div class="sum ${failed?'fail':issues.length?'warn':'pass'}">${summary}</div>`;
+ if(issues.length)html+=`<ul>${issues.map(x=>`<li class="${x.kind}">${x.msg}</li>`).join('')}</ul>`;
+ if(passed.length)html+=`<details><summary>Sikeres próbák (${passed.length})</summary><ul>${passed.map(x=>`<li class="ok">${x.msg}</li>`).join('')}</ul></details>`;
+ results.innerHTML=html;
+};
 
 /* --- téma + tábla háttér --- */
-const root=document.documentElement,thEff=()=>root.dataset.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
-const thApply=()=>{$('theme').textContent=thEff()==='dark'?'☀ Világos':'☾ Sötét';};
-{const t=store.get('szt1:theme');if(t)root.dataset.theme=t;thApply();}
-$('theme').onclick=()=>{const n=thEff()==='dark'?'light':'dark';root.dataset.theme=n;store.set('szt1:theme',n);thApply();};
+const root=document.documentElement,systemTheme=matchMedia('(prefers-color-scheme:dark)');
+function applyTheme(){root.dataset.theme=store.get('szt1:theme')||(systemTheme.matches?'dark':'light');
+ $('theme').textContent=root.dataset.theme==='dark'?'Világos téma':'Sötét téma';}
+applyTheme();systemTheme.addEventListener('change',applyTheme);
+$('theme').onclick=()=>{store.set('szt1:theme',root.dataset.theme==='dark'?'light':'dark');applyTheme();};
 const FS=[0.9,1,1.15,1.3,1.5,1.7];{const sv=store.get('szt1:fsi');var fsi=Number.isInteger(sv)&&sv>=0&&sv<FS.length?sv:2;}
 function fsApply(){root.style.setProperty('--fs',FS[fsi]);$('fsm').disabled=fsi===0;$('fsp').disabled=fsi===FS.length-1;store.set('szt1:fsi',fsi);requestAnimationFrame(()=>{lastPot='';measure();});}
 $('fsm').onclick=()=>{if(fsi>0){fsi--;fsApply();}};$('fsp').onclick=()=>{if(fsi<FS.length-1){fsi++;fsApply();}};fsApply();
@@ -937,7 +973,7 @@ setBg(store.get('szt1:bg')||'');
 
 /* --- indulás --- */
 paintChips();renderLog();
-loadTask(store.get('szt1:last')||TASKS[0].id);
+loadTask(location.hash.slice(1)||store.get('szt1:last')||TASKS[0].id);
 let lastTick=performance.now();
 setInterval(()=>{const now=performance.now();s.now+=Math.min(500,now-lastTick);lastTick=now;step();},100);
 const relayout=()=>requestAnimationFrame(measure);
