@@ -434,7 +434,10 @@ function update(s,R){const V=(a,b)=>volt(R.pot(a),R.pot(b));let ch=false;
   if(coil&&!s.ki.prev)s.ki.on=!s.ki.on;if(coil!==s.ki.prev){s.ki.prev=coil;ch=true;}}
  {const v=V('IR:A1','IR:A2');if(v===400)flag(s,'c4IR','Időrelé tekercsén 400 V van.');const coil=v===230;
   if(coil!==s.ir.coil){s.ir.coil=coil;s.ir.since=coil?s.now:null;ch=true;}}
- {const pw=V('LA:L','LA:N')===230,bin=pw&&isPh(R.pot('LA:B'));if(bin)s.la.until=s.now+s.la.T;
+ // A modellezett automata B bemenete a saját fázisával vagy nullával indítható.
+ {const line=R.pot('LA:L'),signal=R.pot('LA:B');
+  const pw=isPh(line)&&R.pot('LA:N')==='N',bin=pw&&(signal===line||signal==='N');
+  if(bin)s.la.until=s.now+s.la.T;
   if(bin!==s.la.prev){s.la.prev=bin;ch=true;}const run=pw&&s.now<s.la.until;if(run!==s.laRun){s.laRun=run;ch=true;}}
  {const pw=V('BM:L','BM:N')===230,run=pw&&s.now<s.bm.until;if(run!==s.bmRun){s.bmRun=run;ch=true;}}
  return ch;}
@@ -470,6 +473,19 @@ function settle(s,wires,ev){s._cur=new Map();let R;let ok=false;
 /* ---------- statikus (bekötési) ellenőrzések ---------- */
 const SWITCHING=['S1:','S5:','SVA:','SK:','SVB:','B1:','B2:','B3:','PBL:','PBS:','PBR:','KI:1','KI:2','LA:B','LA:4','BM:OUT','IR:15','IR:16','IR:18','MV:95','MV:96',
  ...['MK1','MK2','MK3'].flatMap(m=>[m+':13',m+':14',m+':21',m+':22'])];
+// Csak a B bemenetet vezérlő nyomógombok kapcsolhatnak nullát, fogyasztót nem.
+// A hálózatot nyitott érintkezőkkel nézzük, így a kapocssorrend és a Wago sem számít.
+function stairNeutralInputs(R){
+ const inputs=new Set(),control=R.f('LA:B');
+ for(const t of ALLT){
+  if(t==='LA:B'||R.f(t)!==control)continue;
+  if(!/^(B[123]|xB_\d+):[12]$/.test(t))return new Set();
+  const other=t.slice(0,-1)+(t.endsWith('1')?'2':'1');
+  if(isPh(R.pot(other)))return new Set(); // L és N egyszerre nem vezérelheti ugyanazt a bemenetet.
+  inputs.add(other);
+ }
+ return inputs;
+}
 function staticChecks(wires){const out=[],s=newState(),R=solve(s,wires,false);
  const add=(kind,msg)=>{if(!out.some(o=>o.msg===msg))out.push({kind,msg});};
  const wl=w=>TLABEL[w.a]+' – '+TLABEL[w.b];
@@ -478,8 +494,14 @@ function staticChecks(wires){const out=[],s=newState(),R=solve(s,wires,false);
   if(w.color==='B'&&isPh(p))add('warn','Kék (nulla) színű vezeték fázison: '+wl(w));
   if(p==='PE'&&w.color!=='GY')add('warn','A védővezető nem zöld-sárga: '+wl(w));
   if(p==='N'&&w.color!=='B')add('warn','A nullavezető nem kék: '+wl(w));}
- const devN=new Set();
- for(const t of ALLT)if((SWITCHING.some(x=>t.startsWith(x))||/^x(S1|S2|SV|B)_/.test(t))&&R.pot(t)==='N'&&wires.some(w=>w.a===t||w.b===t)){const d=t.split(':')[0];if(!devN.has(d)){devN.add(d);add('err',TLABEL[t]+' a nullavezetőn van – kapcsolóelem mindig a fázist szakítsa meg.');}}
+ const devN=new Set(),stairInputs=stairNeutralInputs(R);
+ for(const t of ALLT){
+  if(R.pot(t)!=='N'||stairInputs.has(t))continue;
+  if(!SWITCHING.some(x=>t.startsWith(x))&&!/^x(S1|S2|SV|B)_/.test(t))continue;
+  const d=t.split(':')[0];
+  if(devN.has(d))continue;
+  devN.add(d);add('err',TLABEL[t]+': itt nem kapcsolható a nulla.');
+ }
  const cnt={};for(const w of wires){cnt[w.a]=(cnt[w.a]||0)+1;cnt[w.b]=(cnt[w.b]||0)+1;}
  for(const t in cnt){if(t.startsWith('WG')){if(cnt[t]>1)add('warn',(TLABEL[t]||t)+': egy wago-nyílásba csak egy vezeték kerülhet.');}
   else if(cnt[t]>2)add('warn',TLABEL[t]+': '+cnt[t]+' vezeték egy kapocsban – legfeljebb 2 legyen.');}
@@ -515,6 +537,13 @@ const PWR_MOTOR=[W('Q1:L1','MK1:L1','BR'),W('Q1:L2','MK1:L2','K'),W('Q1:L3','MK1
  W('MV:T1','M:U1','BR'),W('MV:T2','M:V1','K'),W('MV:T3','M:W1','GR')];
 const viaMV=r=>['U1','V1','W1'].every(x=>['T1','T2','T3'].some(t=>r.R().f('M:'+x)===r.R().f('MV:'+t)));
 const LAMP1=[W('H1:PE','PE:PE','GY')];
+
+function stairWires(neutral){
+ const source=neutral?'N1:N':'LA:L',color=neutral?'B':'BR';
+ return [W('Q2:L','LA:L','BR'),W(source,'B1:1',color),W('B1:1','B2:1',color),W('B2:1','B3:1',color),
+  W('B1:2','B2:2','R'),W('B2:2','B3:2','R'),W('B3:2','LA:B','R'),
+  W('LA:N','N1:N','B'),W('LA:4','H1:L','BR'),W('H1:N','LA:N','B'),...LAMP1];
+}
 
 const TASKS=[
 {id:'egypolusu',grp:'Világítás',title:'Egypólusú kapcsolás (101)',
@@ -556,10 +585,9 @@ const TASKS=[
  test(r){r.ok(!r.lamp('H1'),'Alaphelyzetben az izzó nem világít');
   for(const b of['B1','B2','B3']){const was=r.lamp('H1');r.press(b);const mid=r.lamp('H1');r.release(b);r.ok(mid!==was&&r.lamp('H1')===mid,DEV[b]+' megnyomására az izzó átvált');}}},
 {id:'lepcsohaz',grp:'Világítás',title:'Lépcsőházi automata',
- desc:'Három nyomókapcsoló párhuzamosan a lépcsőházi automata <b>B</b> bemenetére. A 4-es kimenet kapcsolja az <b>Izzó 1</b>-et. Beállított idő: 10 s.',
- expect:['Gombnyomásra felkapcsol','Az idő leteltével magától lekapcsol'],
- sol:[W('Q2:L','LA:L','BR'),W('LA:L','B1:1','BR'),W('B1:1','B2:1','BR'),W('B2:1','B3:1','BR'),W('B1:2','B2:2','R'),W('B2:2','B3:2','R'),W('B3:2','LA:B','R'),
-  W('LA:N','N1:N','B'),W('LA:4','H1:L','BR'),W('H1:N','LA:N','B'),...LAMP1],
+ desc:'Vezéreld a <b>B</b> bemenetet három párhuzamos nyomókapcsolóval. Ennél a modellnél választhatsz fázis- vagy nullavezérlést. A <b>4</b>-es kimenet az <b>Izzó 1</b> fázisát kapcsolja 10 másodpercre.',
+ expect:['Bármelyik nyomókapcsoló újraindítja az időzítést','Az idő leteltével az izzó kialszik'],
+ sol:stairWires(false),neutralSol:stairWires(true),
  test(r){r.s.la.T=10000;r.ok(!r.lamp('H1'),'Alaphelyzetben az izzó nem világít');
   r.tap('B1');r.ok(r.lamp('H1'),'Nyomókapcsoló 1 megnyomására felkapcsol');r.wait(8000);r.ok(r.lamp('H1'),'8 s múlva még világít');
   r.wait(3000);r.ok(!r.lamp('H1'),'10 s után magától lekapcsol');
